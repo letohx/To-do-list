@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f6f7fb">
+<title>28</title>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--text:#20242a;--muted:#707782;--accent:#2b8aee;--danger:#ff4d4f;--success:#269b58;--line:#e6eaf0;--shadow:0 6px 18px rgba(16,24,40,.06)}
+[data-theme="dark"]{--bg:#0f1113;--card:#191c20;--text:#edf0f3;--muted:#aeb6c0;--accent:#4aa3ff;--danger:#ff6b6b;--success:#66bb6a;--line:#30363d;--shadow:0 6px 18px rgba(0,0,0,.35)}
+*{box-sizing:border-box}html,body{min-height:100%;margin:0}body{font-family:system-ui,Arial,sans-serif;max-width:980px;margin:20px auto;padding:16px;background:var(--bg);color:var(--text)}
+h1{font-size:22px;margin:0 0 16px}.muted{color:var(--muted);font-size:13px}
+button{font:inherit;cursor:pointer;color:inherit}button:disabled{opacity:.45;cursor:not-allowed}
+#listsPanel{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:12px;padding:8px;box-shadow:var(--shadow);margin-bottom:14px}
+#listsContainer{display:flex;align-items:center;gap:6px;flex:1;min-width:0;overflow-x:auto;padding:3px 0;scrollbar-width:none}#listsContainer::-webkit-scrollbar{display:none}
+.list-tab{position:relative;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;display:inline-flex;flex:none;max-width:100%;align-items:center;gap:8px;overflow-wrap:anywhere;text-align:left;border:0;border-radius:9px;padding:10px 14px;background:transparent;color:var(--muted);font-weight:550}
+.list-tab.tab-dragging{opacity:.9;background:var(--bg);box-shadow:0 10px 28px rgba(0,0,0,.22);z-index:5}.list-tab.active{background:var(--accent);color:white}.list-tab.trash{color:var(--danger)}.list-tab.trash.active{background:var(--danger);color:#fff}
+.badge{font-size:11px;padding:2px 6px;border-radius:8px;background:rgba(127,127,127,.18)}.delete-list{display:none;position:absolute;right:8px;top:50%;transform:translateY(-50%);width:22px;height:22px;border-radius:50%;background:var(--danger);font-size:0}
+.delete-list::before,.delete-list::after{content:"";position:absolute;left:50%;top:50%;width:11px;height:2px;border-radius:1px;background:#fff;transform:translate(-50%,-50%) rotate(45deg)}
+.delete-list::after{transform:translate(-50%,-50%) rotate(-45deg)}
+.delete-mode .delete-list{display:block}.delete-mode .badge{visibility:hidden}
+.icon-btn{width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:10px;background:var(--card);box-shadow:var(--shadow)}
+#addListBtn{flex:none}#themeBtn{border-radius:50%}
+.toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.toolbar-actions{display:flex;gap:8px}
+.primary{background:var(--accent);color:#fff}.input-group{display:flex;gap:8px;flex:1;min-width:260px}
+textarea{font:inherit;flex:1;min-height:46px;max-height:130px;resize:vertical;padding:11px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text);box-shadow:var(--shadow)}
+.option{display:flex;align-items:center;gap:8px;margin:12px 0 4px;color:var(--muted);font-size:14px}.option input{accent-color:var(--accent);width:17px;height:17px}
+.card{margin-top:16px;border-radius:12px}.hint{margin:8px 2px 12px;color:var(--muted);font-size:13px}
+ul#list{list-style:none;padding:0;margin:0 0 90px}
+.item{position:relative;display:flex;align-items:center;gap:10px;padding:12px;margin:7px 0;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);overflow:hidden;user-select:none}
+.task-item,.trash-swipe-item{padding:0}
+.item{isolation:isolate}
+.swipe-bg{position:absolute;inset:0;display:flex;align-items:center;padding:0 18px;color:#fff;font-size:13px;font-weight:700;pointer-events:none;visibility:hidden}
+.swipe-bg>span{display:none;align-items:center;gap:7px}
+.item[data-dir] .swipe-bg{visibility:visible}
+.item[data-dir="right"] .swipe-bg{justify-content:flex-start;background:var(--accent)}
+.trash-swipe-item[data-dir="right"] .swipe-bg{background:var(--success)}
+.item[data-dir="left"] .swipe-bg{justify-content:flex-end;background:var(--danger)}
+.item[data-dir="right"] .swipe-top,.item[data-dir="left"] .swipe-delete{display:flex}
+.item-content{transition:transform .2s ease;touch-action:pan-y}.trash-swipe-item .item-content{gap:10px;min-height:49px;padding:12px}.trash-swipe-item .muted{white-space:nowrap}.trash-swipe-item .name{flex:1;min-width:0}
+.item-content{position:relative;z-index:1;display:flex;align-items:center;gap:10px;width:100%;padding:12px;background:var(--card);border-radius:9px;will-change:transform}.name{flex:1;min-width:0;overflow-wrap:anywhere;font-size:15px}.handle{padding:3px 8px;color:#9aa4b2;cursor:grab;font-size:20px;touch-action:pan-y}
+.mini-btn{border:0;background:transparent;color:var(--muted);padding:6px;border-radius:7px}.mini-btn:hover{background:var(--bg)}
+.overlay{position:absolute;inset:0;display:flex;align-items:center;padding:0 16px;color:#fff;font-weight:650;opacity:0;pointer-events:none;transition:opacity .12s}.delete-overlay{background:var(--danger);justify-content:flex-end}.top-overlay{background:var(--accent);justify-content:flex-start}
+#trashInfo{padding:10px 2px;color:var(--muted);font-size:13px}
+.trash-item .name{flex:1}.restore-btn{color:var(--success)}.permanent-btn{color:var(--danger)}
+#appDialog{display:none;position:fixed;inset:0;z-index:10001;background:rgba(8,12,20,.58);backdrop-filter:blur(5px);align-items:center;justify-content:center;padding:20px}
+#appDialog.show{display:flex}#appDialog .dialog-card{width:min(420px,100%);background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 24px 70px rgba(0,0,0,.28);animation:dialogIn .18s ease-out}
+#appDialog h3{margin:0 0 9px;font-size:18px}#appDialog p{margin:0 0 16px;color:var(--muted);font-size:14px;line-height:1.45}
+#appDialog input{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);font:inherit;margin:0 0 18px}
+.dialog-actions{display:flex;justify-content:flex-end;gap:9px}.dialog-actions button{border:0;border-radius:10px;padding:10px 15px;font-weight:650}.dialog-cancel{background:var(--bg)}.dialog-ok{background:var(--accent);color:white}
+@keyframes dialogIn{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+#insertSortCard{display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.72);align-items:center;justify-content:center;padding:18px}
+#insertSortInner{width:min(480px,100%);background:var(--card);color:var(--text);padding:26px;border-radius:16px;box-shadow:0 20px 50px rgba(0,0,0,.35);text-align:center}
+#insertSortInner h2{font-size:20px;margin:0 0 8px}.compare-caption{color:var(--muted);font-size:13px}
+#insertChoices{display:flex;gap:12px;margin:22px 0}
+.compare-btn{flex:1;min-height:100px;padding:14px;border:2px solid var(--line);border-radius:12px;background:var(--bg);font-size:16px;font-weight:650;overflow-wrap:anywhere}
+.compare-btn:hover{border-color:var(--accent);background:rgba(43,138,238,.08)}
+#insertProgress{font-size:14px;color:var(--muted)}#cancelInsertBtn{margin-top:16px;border:0;background:transparent;color:var(--danger);padding:8px}
+#floatingBtn{position:fixed;right:20px;bottom:20px;z-index:1000;width:58px;height:58px;display:flex;align-items:center;justify-content:center;border:0;border-radius:50%;background:var(--accent);color:#fff;box-shadow:0 8px 25px rgba(43,138,238,.4);font-size:25px}
+.trash-mode .input-group,.trash-mode .option,.trash-mode #floatingBtn{display:none!important}
+.empty{text-align:center;padding:28px 12px;color:var(--muted);background:var(--card);border-radius:12px}
+@media(max-width:600px){body{margin:0 auto;padding:12px}.toolbar{align-items:stretch}.toolbar-actions{width:100%;justify-content:flex-start}.input-group{min-width:100%}.list-tab{padding:9px 11px;font-size:14px}#floatingBtn{right:15px;bottom:15px}}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef0f4;--card:#fff;--text:#121722;--muted:#667085;--accent:#2457e6;--danger:#e5383b;--success:#168a5b;--line:#e1e5ec;--shadow:0 1px 2px rgba(18,23,34,.05),0 4px 14px rgba(18,23,34,.04)}
+[data-theme="dark"]{--bg:#0d1016;--card:#171b24;--text:#eef1f7;--muted:#98a2b6;--accent:#4c78f5;--danger:#e8535a;--success:#25996a;--line:#272e3b;--shadow:0 2px 10px rgba(0,0,0,.3)}
+body{font-family:Onest,system-ui,sans-serif;max-width:720px;margin:0 auto;padding:24px 16px calc(24px + env(safe-area-inset-bottom));-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}
+h1{font-size:clamp(26px,7vw,34px);line-height:1.1;font-weight:800;letter-spacing:-.03em;margin:0}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+svg.lucide{width:18px;height:18px}
+.icon-btn{width:42px;height:42px;flex:none;border:1px solid var(--line);border-radius:12px;box-shadow:none}
+#themeBtn{border-radius:12px}
+#listsPanel{border:1px solid var(--line);border-radius:16px;padding:5px 6px;box-shadow:var(--shadow)}
+.list-tab{border-radius:11px;font-weight:600;transition:background-color .18s,color .18s}
+.list-tab.active{box-shadow:0 3px 10px color-mix(in srgb,var(--accent) 30%,transparent)}
+.badge{min-width:21px;text-align:center;border-radius:99px;font-variant-numeric:tabular-nums}
+#addListBtn{background:var(--bg);border:0}
+.toolbar{display:block}.input-group{min-width:0}
+textarea{font-size:16px;min-height:56px;padding:16px;border-radius:14px;resize:none;transition:border-color .15s,box-shadow .15s}
+textarea:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 15%,transparent)}
+.option{font-size:13px;margin:12px 2px 18px}
+.hint{font-size:12px;line-height:1.5;margin:0 2px 12px}
+.item{margin:8px 0;border-radius:14px}
+.item-content,.item .item-content{min-height:58px;padding:13px 12px 13px 14px;border-radius:13px;gap:12px}
+.name{font-size:15px;line-height:1.4;font-weight:500}
+.handle{opacity:.6;touch-action:none!important;user-select:none;-webkit-touch-callout:none}
+html,body{overflow-x:hidden}
+.item.item-dragging{z-index:5;box-shadow:0 12px 28px rgba(18,23,34,.18)}
+.empty{padding:44px 20px;border:1px dashed var(--line);background:transparent;border-radius:16px}
+#trashInfo{display:flex;justify-content:space-between;align-items:center}
+.permanent-btn{font-weight:600}
+#floatingBtn{width:60px;height:60px;border-radius:20px;bottom:calc(18px + env(safe-area-inset-bottom));box-shadow:0 10px 26px color-mix(in srgb,var(--accent) 40%,transparent)}
+#floatingBtn svg{width:26px;height:26px}
+#appDialog .dialog-card,#insertSortInner{border:1px solid var(--line);border-radius:22px}
+.compare-btn{border-width:1px;border-radius:16px;background:var(--card);box-shadow:var(--shadow);transition:border-color .15s,transform .1s}
+.compare-btn:active{transform:scale(.97)}
+@media(max-width:600px){.list-tab.trash>span:not(.badge){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}body{margin:0 auto;padding:20px 14px}#floatingBtn{right:16px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e9ecfb;--text:#161532;--muted:#55557a;--accent:#4b5cff;--solid:#f7f8ff;--line:rgba(255,255,255,.7);
+--glass:linear-gradient(135deg,rgba(255,255,255,.66),rgba(255,255,255,.3));
+--edge:inset 0 1px 1px rgba(255,255,255,.95),inset 0 -1px 1px rgba(255,255,255,.35),0 10px 30px rgba(52,44,120,.13);
+--a:#8f7bff;--b:#4fd8ff;--c:#ff8ac4;--d:#ffc977}
+[data-theme="dark"]{--bg:#090a18;--text:#f3f3ff;--muted:#b4b5d6;--accent:#6c7bff;--solid:#1d1e36;--card:#1d1e36;--line:rgba(255,255,255,.14);
+--glass:linear-gradient(135deg,rgba(255,255,255,.13),rgba(255,255,255,.04));
+--edge:inset 0 1px 1px rgba(255,255,255,.28),inset 0 -1px 1px rgba(255,255,255,.07),0 14px 34px rgba(0,0,0,.42);
+--a:#4a2fd0;--b:#0b7fa8;--c:#a62a74;--d:#9a5a1c}
+body::before{content:"";position:fixed;inset:-25%;z-index:-1;pointer-events:none;background:
+radial-gradient(circle at 28% 28%,var(--a),transparent 30%),radial-gradient(circle at 74% 32%,var(--b),transparent 28%),
+radial-gradient(circle at 68% 74%,var(--c),transparent 30%),radial-gradient(circle at 26% 72%,var(--d),transparent 27%);
+animation:flow 18s ease-in-out infinite alternate}
+@keyframes flow{50%{transform:translate(5%,-4%) rotate(14deg) scale(1.08)}100%{transform:translate(-5%,4%) rotate(-12deg)}}
+h1{font-family:Unbounded,Onest,sans-serif;font-size:56px;letter-spacing:-.05em;background:linear-gradient(115deg,var(--text) 35%,var(--accent) 65%,#e0479e);-webkit-background-clip:text;background-clip:text;color:transparent}
+#listsPanel,.icon-btn,textarea,.item,.empty,#trashInfo,#appDialog .dialog-card,#insertSortInner,.compare-btn{background:var(--glass);border:1px solid var(--line);box-shadow:var(--edge);-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%)}
+#listsPanel{border-radius:99px;padding:6px}
+.list-tab{border-radius:99px;padding:10px 15px}
+.list-tab.active,.list-tab.trash.active,.primary,.dialog-ok,#floatingBtn{color:#fff;background:linear-gradient(135deg,var(--accent),#9a55f5);box-shadow:inset 0 1px 1px rgba(255,255,255,.65),0 8px 20px rgba(100,80,240,.4)}
+.list-tab.trash.active{background:linear-gradient(135deg,#ff6b6b,#d92d55)}
+.list-tab.tab-dragging{background:var(--solid);color:var(--text);box-shadow:var(--edge)}
+.icon-btn,#themeBtn{border-radius:50%}
+#addListBtn{background:var(--glass);border:1px solid var(--line)}
+textarea{border-radius:26px;padding:17px 20px}
+textarea::placeholder{color:var(--muted)}
+.item{border-radius:24px;margin:10px 0}
+.item .item-content{background:transparent;border-radius:23px;min-height:62px;padding:14px 16px 14px 20px}
+.item[data-dir] .item-content{background:var(--solid)}
+.item.item-dragging{box-shadow:var(--edge),0 20px 40px rgba(52,44,120,.3)}
+.handle{color:var(--muted)}
+.empty,#trashInfo{border-radius:24px}
+#trashInfo{padding:12px 18px}
+#appDialog,#insertSortCard{background:rgba(20,16,50,.35);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+#appDialog .dialog-card,#insertSortInner{border-radius:32px;background:linear-gradient(135deg,color-mix(in srgb,var(--solid) 90%,transparent),color-mix(in srgb,var(--solid) 68%,transparent))}
+#appDialog input{border-radius:16px}.dialog-actions button{border-radius:99px;padding:11px 18px}
+.compare-btn{border-radius:24px}
+#floatingBtn{width:64px;height:64px;border-radius:50%}
+.icon-btn:active,#floatingBtn:active,.list-tab:not(.tab-dragging):active{scale:.94}
+</style>
+<style>
+:root{--accent:#0d7c70;--accent2:#19a974;--bg:#e8efec;--text:#10231f;--muted:#4d635e;--solid:#f6fbf9;--a:#6fe0c4;--b:#a9d8ff;--c:#ffc2a6;--d:#e3f08f}
+[data-theme="dark"]{--accent:#149c89;--accent2:#22b97f;--bg:#07110f;--text:#edf7f4;--muted:#a3bcb6;--solid:#142421;--card:#142421;--a:#0b6b5a;--b:#17466e;--c:#7a3b2c;--d:#4d5c14}
+h1{background-image:linear-gradient(115deg,var(--text) 35%,var(--accent2))}
+#listsContainer{border-radius:99px;padding:3px}
+.list-tab.active,.primary,.dialog-ok,#floatingBtn{background:linear-gradient(135deg,var(--accent),var(--accent2))}
+.list-tab.active,.list-tab.trash.active{box-shadow:inset 0 1px 1px rgba(255,255,255,.5)}
+#floatingBtn{box-shadow:inset 0 1px 1px rgba(255,255,255,.6),0 10px 24px rgba(13,124,112,.4)}
+.item[data-dir="right"] .swipe-bg{background:#2563eb}.trash-swipe-item[data-dir="right"] .swipe-bg{background:var(--success)}
+#trashInfo{background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;padding:6px 4px 12px;margin-bottom:6px;border-bottom:1px solid color-mix(in srgb,var(--text) 18%,transparent);border-radius:0}
+.trash-title{font-size:19px;font-weight:700;color:var(--text)}.trash-title small{display:block;font-size:12px;font-weight:500;color:var(--muted)}
+#clearTrashBtn{display:flex;align-items:center;gap:7px;padding:10px 16px;border-radius:99px;background:#d9303e;color:#fff;font-weight:650}
+.deadline{flex:none;text-align:right;font-variant-numeric:tabular-nums;line-height:1.25;color:var(--accent)}
+.deadline b{display:block;font-size:14px}.deadline small{display:block;font-size:11px;color:var(--muted)}
+.deadline.soon{color:#c2620a}.deadline.late{color:#d9303e}
+[data-theme="dark"] .deadline{color:#4fe0c4}[data-theme="dark"] .deadline.soon{color:#ffb45c}[data-theme="dark"] .deadline.late{color:#ff7b85}
+.handle{padding-right:0}
+#deadlineBox{margin:-4px 0 14px}#deadlineBox label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+#appDialog #deadlineInput{display:block;min-width:0;min-height:48px;margin:0;font-size:16px;-webkit-appearance:none;appearance:none}
+</style>
+<style>
+/* свайп: стеклянная капсула плавно набирает цвет в освободившемся месте */
+.item.item[data-dir]{overflow:visible;background:none;border-color:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.item.item[data-dir] .item-content{background:var(--solid);box-shadow:inset 0 0 0 1px var(--line),0 8px 22px rgba(16,35,31,.16)}
+.item.item[data-dir] .swipe-bg{background:none;padding:0}
+.item.item .swipe-bg>span{--c1:#7aa5ff;--c2:#3b63e8;flex:none;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:var(--w,0px);height:100%;white-space:nowrap;border-radius:23px;color:#fff;
+background:linear-gradient(145deg,color-mix(in srgb,var(--c1) 92%,transparent),var(--c2));opacity:calc(var(--i,0)*(.4 + var(--p,0)*.6));
+box-shadow:inset 0 1px 1px rgba(255,255,255,.55),inset 0 -2px 6px rgba(0,0,0,.08),0 6px 16px color-mix(in srgb,var(--c2) calc(var(--p,0)*45%),transparent);
+transition:width .22s ease,opacity .22s,box-shadow .2s}
+.item.item .swipe-bg>.swipe-delete{--c1:#ff8fa3;--c2:#dc3562}
+.item.item.trash-swipe-item .swipe-bg>.swipe-top{--c1:#4fd6a8;--c2:#0c8a6a}
+.item.item.swiping .swipe-bg>span{transition:box-shadow .2s}
+.item.item.armed .swipe-bg>span{box-shadow:inset 0 1px 2px rgba(255,255,255,.7),0 8px 22px color-mix(in srgb,var(--c2) 65%,transparent)}
+.swipe-bg em{font:700 12.5px/1.15 Onest,system-ui,sans-serif;font-style:normal;text-align:center;text-shadow:0 1px 3px rgba(0,0,0,.22);opacity:var(--l,0);transform:translateY(calc((1 - var(--l,0))*5px))}
+.swipe-bg svg.lucide{width:22px;height:22px;flex:none;opacity:var(--i,0);filter:drop-shadow(0 1px 2px rgba(0,0,0,.22));transition:transform .25s cubic-bezier(.3,2.2,.5,1)}
+.item.armed .swipe-bg svg.lucide{transform:scale(1.22) translateY(-1px)}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#e8efec">
+<style>
+/* спокойные цвета свайпа без свечения */
+.item.item[data-dir] .item-content{box-shadow:inset 0 0 0 1px var(--line)}
+.item.item .swipe-bg>span,.item.item.armed .swipe-bg>span{box-shadow:none}
+.item.item .swipe-bg>span{--c1:#3d9d8b;--c2:#1f7a6b}
+.item.item .swipe-bg>.swipe-delete{--c1:#cc7a73;--c2:#ad5254}
+.item.item.trash-swipe-item .swipe-bg>.swipe-top{--c1:#3d9d8b;--c2:#1f7a6b}
+.item.item .swipe-bg>span{background:linear-gradient(160deg,var(--c1),var(--c2))}
+.swipe-bg em{text-shadow:none}.swipe-bg svg.lucide{filter:none}
+#clearTrashBtn,.list-tab.trash.active{background:#ad5254;box-shadow:none}
+</style>
+</head>
+<body data-theme="light">
+<header class="top"><h1>28</h1><button id="themeBtn" class="icon-btn" title="Сменить тему" aria-label="Сменить тему"><i data-lucide="moon"></i></button></header>
+
+<div id="listsPanel">
+  <div id="listsContainer"></div>
+  <button id="addListBtn" class="icon-btn" title="Новый список"><i data-lucide="plus"></i></button>
+</div>
+
+<div class="toolbar">
+  <div class="input-group">
+    <textarea id="itemInput" placeholder="Добавить задачу или вставить несколько строк"></textarea>
+  </div>
+</div>
+<label class="option"><input type="checkbox" id="autoSortCheckbox"><span>Сразу определять место новой задачи бинарным сравнением</span></label>
+<div class="hint" id="listHint">Нажми на задачу, чтобы изменить её. Перетаскивай за значок справа, чтобы поменять порядок вручную.</div>
+
+<ul id="list"></ul>
+<div id="appDialog"><div class="dialog-card"><h3 id="dialogTitle"></h3><p id="dialogMessage"></p><input id="dialogInput" style="display:none"><div id="deadlineBox" hidden><label for="deadlineInput">Дедлайн (дата и время)</label><input type="datetime-local" id="deadlineInput"><button type="button" id="deadlineClear" class="mini-btn">Убрать дедлайн</button></div><div class="dialog-actions"><button class="dialog-cancel" id="dialogCancel">Отмена</button><button class="dialog-ok" id="dialogOk">Подтвердить</button></div></div></div>
+<div id="insertSortCard" role="dialog" aria-modal="true" aria-labelledby="insertTitle">
+  <div id="insertSortInner">
+    <h2 id="insertTitle">Что важнее?</h2>
+    <div class="compare-caption">Выбери задачу с более высоким приоритетом</div>
+    <div id="insertChoices">
+      <button id="insertLeftBtn" class="compare-btn"></button>
+      <button id="insertRightBtn" class="compare-btn"></button>
+    </div>
+    <div id="insertProgress">Сравнение</div>
+    <button id="cancelInsertBtn">Отменить добавление</button>
+  </div>
+</div>
+<button id="floatingBtn" title="Добавить задачу"><i data-lucide="plus"></i></button>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const $ = id => document.getElementById(id);
+  const STORAGE = {
+    lists:'swiss_lists_v18', items:'swiss_items_v18', trash:'swiss_trash_v18',
+    current:'swiss_cur_v18', deadlines:'swiss_deadlines_v1', theme:'swiss_theme', auto:'swiss_autoSortInsert'
+  };
+  let listNames=[], currentListName='', items={}, trash=[], deadlines={}, sortable=null;
+  let currentDeleteModeTab=null, insertInProgress=false, pendingCompare=null;
+  const listEl=$('list'), itemInput=$('itemInput');
+  const insertModal=$('insertSortCard'), insertLeft=$('insertLeftBtn'), insertRight=$('insertRightBtn');
+  const autoSortCheckbox=$('autoSortCheckbox');
+
+  function esc(value){const d=document.createElement('div');d.textContent=String(value);return d.innerHTML;}
+  function save(){
+    localStorage.setItem(STORAGE.lists,JSON.stringify(listNames));
+    localStorage.setItem(STORAGE.items,JSON.stringify(items));
+    localStorage.setItem(STORAGE.trash,JSON.stringify(trash));
+    localStorage.setItem(STORAGE.current,currentListName);
+    localStorage.setItem(STORAGE.deadlines,JSON.stringify(deadlines));
+    localStorage.setItem(STORAGE.auto,String(autoSortCheckbox.checked));
+  }
+  function load(){
+    try{
+      listNames=JSON.parse(localStorage.getItem(STORAGE.lists)||'[]');
+      items=JSON.parse(localStorage.getItem(STORAGE.items)||'{}');
+      trash=JSON.parse(localStorage.getItem(STORAGE.trash)||'[]');
+      currentListName=localStorage.getItem(STORAGE.current)||'';
+      autoSortCheckbox.checked=localStorage.getItem(STORAGE.auto)==='true';
+    }catch(error){console.error('Не удалось загрузить сохранённые данные:',error);listNames=[];items={};trash=[];}
+    try{deadlines=JSON.parse(localStorage.getItem(STORAGE.deadlines)||'{}')||{};}catch(_){deadlines={};}
+    if(!Array.isArray(listNames))listNames=[];
+    if(!items||typeof items!=='object')items={};
+    if(!Array.isArray(trash))trash=[];
+    listNames=listNames.filter(n=>typeof n==='string'&&n!=='trash');
+    if(!listNames.length){listNames=['Основной'];items['Основной']=[];}
+    listNames.forEach(n=>{if(!Array.isArray(items[n]))items[n]=[];});
+    if(!listNames.includes(currentListName)&&currentListName!=='trash')currentListName=listNames[0];
+    const theme=localStorage.getItem(STORAGE.theme)||'light';
+    document.documentElement.dataset.theme=theme;
+    $('themeBtn').innerHTML=`<i data-lucide="${theme==='dark'?'sun':'moon'}"></i>`;
+  }
+  function isTrash(){return currentListName==='trash';}
+  function hideDeleteMode(){if(currentDeleteModeTab){currentDeleteModeTab.classList.remove('delete-mode');currentDeleteModeTab=null;}}
+  function appDialog({title='Подтвердите действие',message='',value='',input=false,ok='Подтвердить'}={}){
+    return new Promise(resolve=>{
+      const root=$('appDialog'),field=$('dialogInput');
+      $('dialogTitle').textContent=title;$('dialogMessage').textContent=message;
+      field.style.display=input?'block':'none';field.value=value;
+      $('dialogOk').textContent=ok;root.classList.add('show');
+      const finish=result=>{root.classList.remove('show');$('dialogOk').onclick=null;$('dialogCancel').onclick=null;root.onclick=null;document.onkeydown=null;resolve(result);};
+      $('dialogOk').onclick=()=>finish(input?field.value:true);
+      $('dialogCancel').onclick=()=>finish(input?null:false);
+      root.onclick=e=>{if(e.target===root)finish(input?null:false);};
+      document.onkeydown=e=>{if(e.key==='Escape')finish(input?null:false);if(e.key==='Enter'&&input)finish(field.value);};
+      if(input){field.focus();field.select();}
+    });
+  }
+  const askConfirm=(message,title='Подтвердите действие')=>appDialog({title,message,ok:'Да, продолжить'});
+  const askPrompt=(message,value='')=>appDialog({title:message,message:'Введите новое название.',value,input:true,ok:'Сохранить'});
+
+  function renderTabs(){
+    const oldScroll=$('listsContainer').scrollLeft;
+    $('listsContainer').innerHTML='';
+    listNames.forEach(name=>{
+      const tab=document.createElement('button');
+      tab.className='list-tab'+(currentListName===name?' active':'');
+      tab.innerHTML=`<span>${esc(name)}</span><span class="badge">${items[name].length}</span>${listNames.length>1?'<span class="delete-list" aria-label="Удалить список">×</span>':''}`;
+      // Удержание показывает крестик; если после этого повести пальцем — вкладка перетаскивается.
+      let pressTimer,armed=false,dragging=false,suppressClick=false,startX=0,startY=0,pointerId=null,baseLeft=0,baseScroll=0;
+      const showDelete=()=>{hideDeleteMode();tab.classList.add('delete-mode');currentDeleteModeTab=tab;};
+      const onMove=e=>{
+        if(e.pointerId!==pointerId)return;
+        if(!dragging){
+          if(Math.hypot(e.clientX-startX,e.clientY-startY)<=9)return;
+          // палец сдвинулся до конца удержания — это прокрутка, а не перетаскивание
+          if(!armed&&e.pointerType!=='mouse'){stop();return;}
+          clearTimeout(pressTimer);armed=dragging=suppressClick=true;
+          hideDeleteMode();tab.classList.add('tab-dragging');
+          baseLeft=tab.offsetLeft;baseScroll=$('listsContainer').scrollLeft;
+        }
+        const box=$('listsContainer'),edge=box.getBoundingClientRect();
+        if(e.clientX<edge.left+30)box.scrollLeft-=10;
+        if(e.clientX>edge.right-30)box.scrollLeft+=10;
+        const tabs=[...box.querySelectorAll('.list-tab:not(.trash)')];
+        const first=tabs[0],last=tabs[tabs.length-1];
+        const pointer=Math.min(Math.max(e.clientX,first.getBoundingClientRect().left+1),last.getBoundingClientRect().right-1);
+        const under=tabs.find(el=>{
+          if(el===tab||el.getAnimations().length)return false;
+          const r=el.getBoundingClientRect();return pointer>=r.left&&pointer<=r.right;
+        });
+        if(under){
+          const r=under.getBoundingClientRect(),middle=r.left+r.width/2;
+          const after=tab.compareDocumentPosition(under)&Node.DOCUMENT_POSITION_FOLLOWING;
+          const from=under.offsetLeft;
+          // двигаем соседнюю вкладку, а не ту, что держим, чтобы жест не обрывался
+          if(after&&pointer>middle)tab.before(under);
+          else if(!after&&pointer<middle)tab.after(under);
+          const delta=from-under.offsetLeft;
+          if(delta)under.animate([{transform:`translateX(${delta}px)`},{transform:'none'}],{duration:220,easing:'cubic-bezier(.2,.75,.25,1)'});
+        }
+        // удерживаемая вкладка плавно следует за пальцем
+        // но не выезжает за первый и последний список (корзина не в счёт)
+        const ordered=[...box.querySelectorAll('.list-tab:not(.trash)')];
+        const end=ordered[ordered.length-1];
+        const wanted=baseLeft+e.clientX-startX+box.scrollLeft-baseScroll;
+        const left=Math.min(Math.max(wanted,ordered[0].offsetLeft),end.offsetLeft+end.offsetWidth-tab.offsetWidth);
+        const x=left-tab.offsetLeft;
+        tab.style.transform=`translateX(${x}px) scale(1.06)`;
+      };
+      const stop=()=>{
+        clearTimeout(pressTimer);armed=false;
+        window.removeEventListener('pointermove',onMove);
+        window.removeEventListener('pointerup',onEnd);
+        window.removeEventListener('pointercancel',onEnd);
+        if(dragging){
+          dragging=false;
+          listNames=[...$('listsContainer').querySelectorAll('.list-tab:not(.trash)')].map(el=>el.querySelector('span').textContent);
+          save();
+          tab.style.transition='transform .2s cubic-bezier(.2,.75,.25,1)';tab.style.transform='';
+          setTimeout(renderTabs,210);
+        }
+      };
+      const onEnd=e=>{if(e.pointerId===pointerId)stop();};
+      tab.addEventListener('pointerdown',e=>{
+        if(e.target.closest('.delete-list'))return;
+        suppressClick=false;
+        if(e.button!==0||insertInProgress)return;
+        startX=e.clientX;startY=e.clientY;pointerId=e.pointerId;
+        window.addEventListener('pointermove',onMove);
+        window.addEventListener('pointerup',onEnd);
+        window.addEventListener('pointercancel',onEnd);
+        pressTimer=setTimeout(()=>{armed=suppressClick=true;showDelete();},450);
+      });
+      // после удержания запрещаем прокрутку, пока палец ведёт вкладку
+      tab.addEventListener('touchmove',e=>{if(armed)e.preventDefault();},{passive:false});
+      tab.addEventListener('contextmenu',e=>e.preventDefault());
+      tab.addEventListener('click',async e=>{
+        if(e.target.closest('.delete-list')){
+          e.stopPropagation();hideDeleteMode();
+          if(listNames.length<2||insertInProgress)return;
+          if(await askConfirm(`Удалить список «${name}» и все его задачи?`,'Удаление списка')){
+            buzz();delete items[name];delete deadlines[name];listNames=listNames.filter(x=>x!==name);
+            if(currentListName===name)currentListName=listNames[0];
+            save();render();
+          }return;
+        }
+        if(suppressClick){suppressClick=false;return;}
+        if(tab.classList.contains('delete-mode')){hideDeleteMode();return;}
+        if(insertInProgress)return;
+        if(currentListName!==name){currentListName=name;save();render();}
+      });
+      tab.addEventListener('dblclick',async e=>{
+        e.preventDefault();const next=await askPrompt('Переименовать список',name);
+        if(!next||!next.trim()||next.trim()===name)return;
+        const clean=next.trim();
+        if(listNames.includes(clean)){await appDialog({title:'Такое название уже есть',message:'Выбери другое название.',ok:'Понятно'});return;}
+        items[clean]=items[name];delete items[name];
+        if(deadlines[name]){deadlines[clean]=deadlines[name];delete deadlines[name];}
+        listNames[listNames.indexOf(name)]=clean;
+        if(currentListName===name)currentListName=clean;
+        trash.forEach(t=>{if(t.fromList===name)t.fromList=clean;});
+        save();render();
+      });
+      $('listsContainer').appendChild(tab);
+    });
+    const tab=document.createElement('button');tab.className='list-tab trash'+(isTrash()?' active':'');
+    tab.innerHTML=`<i data-lucide="trash-2"></i><span>Корзина</span><span class="badge">${trash.length}</span>`;
+    tab.addEventListener('click',()=>{if(insertInProgress)return;currentListName='trash';save();render();});
+    $('listsContainer').appendChild(tab);
+    lucide.createIcons();
+    showActiveTab(oldScroll);
+  }
+  function showActiveTab(oldScroll){
+    const box=$('listsContainer');box.scrollLeft=oldScroll;
+    const active=box.querySelector('.list-tab.active');if(!active)return;
+    const a=active.getBoundingClientRect(),c=box.getBoundingClientRect();
+    const shift=a.left<c.left?a.left-c.left:a.right>c.right?a.right-c.right:0;
+    if(shift)box.scrollBy({left:shift,behavior:'smooth'});
+  }
+  function renderList(){
+    if(sortable){sortable.destroy();sortable=null;}
+    listEl.innerHTML='';
+    if(isTrash()){
+      $('listHint').textContent='Задачи в корзине можно восстановить или удалить навсегда.';
+      const clearTrash=document.createElement('li');
+      clearTrash.id='trashInfo';
+      clearTrash.innerHTML=`<span class="trash-title">Корзина<small>Задач: ${trash.length}</small></span><button id="clearTrashBtn" class="mini-btn"><i data-lucide="trash-2"></i>Очистить всё</button>`;
+      listEl.appendChild(clearTrash);
+      $('clearTrashBtn').onclick=async()=>{
+        if(trash.length&&await askConfirm('Удалить все задачи из корзины навсегда?','Очистить корзину')){trash=[];buzz();save();render();}
+      };
+      if(!trash.length){const empty=document.createElement('li');empty.className='empty';empty.textContent='Корзина пуста';listEl.appendChild(empty);return;}
+      trash.forEach((task,index)=>{
+        const li=document.createElement('li');li.className='item trash-swipe-item';
+        li.innerHTML=`<div class="swipe-bg"><span class="swipe-delete"><i data-lucide="trash-2"></i><em>Удалить<br>навсегда</em></span><span class="swipe-top"><i data-lucide="undo-2"></i><em>Вернуть</em></span></div><div class="item-content"><span class="name">${esc(task.name)}</span><span class="muted">из «${esc(task.fromList)}»</span></div>`;
+        addTrashSwipe(li,index);
+        listEl.appendChild(li);
+      });
+    }else{
+      $('listHint').textContent='Нажми на задачу, чтобы изменить её. Перетаскивай за значок справа, чтобы поменять порядок вручную.';
+      const tasks=items[currentListName]||[];
+      if(!tasks.length){listEl.innerHTML='<li class="empty">Список пока пуст. Добавь первую задачу выше.</li>';return;}
+      tasks.forEach(name=>{
+        const li=document.createElement('li');li.className='item task-item';li.dataset.name=name;
+        li.innerHTML=`<div class="swipe-bg"><span class="swipe-top"><i data-lucide="arrow-up-to-line"></i><em>Наверх</em></span><span class="swipe-delete"><i data-lucide="trash-2"></i><em>В корзину</em></span></div><div class="item-content"><span class="name">${esc(name)}</span>${deadlineHTML(deadlines[currentListName]?.[name])}<span class="handle" title="Перетащить">≡</span></div>`;
+        li.querySelector('.item-content').addEventListener('click',e=>{
+          if(e.target.closest('.handle'))return;
+          if(!li.dataset.swiped||li.dataset.swiped!=='true')editTask(name);
+        });
+        addSwipe(li,name);
+        listEl.appendChild(li);
+      });
+      listEl.querySelectorAll('.task-item').forEach(addReorder);
+    }
+    tick();lucide.createIcons();
+  }
+  function render(){document.body.classList.toggle('trash-mode',isTrash());renderTabs();renderList();}
+  function setDeadline(list,name,value){
+    if(value)(deadlines[list]||(deadlines[list]={}))[name]=value;
+    else if(deadlines[list])delete deadlines[list][name];
+  }
+  function deadlineHTML(value){
+    if(!value)return '';
+    const date=new Date(value).toLocaleString('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+    return `<span class="deadline" data-deadline="${esc(value)}"><b></b><small>${date}</small></span>`;
+  }
+  function tick(){
+    listEl.querySelectorAll('.deadline').forEach(el=>{
+      const left=new Date(el.dataset.deadline)-Date.now(),all=Math.floor(Math.abs(left)/1000),two=n=>String(n).padStart(2,'0');
+      const days=Math.floor(all/86400);
+      el.firstChild.textContent=(left<0?'−':'')+(days?days+'д ':'')+`${two(Math.floor(all/3600)%24)}:${two(Math.floor(all/60)%60)}:${two(all%60)}`;
+      el.classList.toggle('soon',left>=0&&left<86400000);el.classList.toggle('late',left<0);
+    });
+  }
+  setInterval(tick,1000);
+  async function editTask(oldName){
+    const list=currentListName,field=$('deadlineInput');
+    field.value=deadlines[list]?.[oldName]||'';
+    $('deadlineBox').hidden=false;
+    const value=await appDialog({title:'Задача',message:'',value:oldName,input:true,ok:'Сохранить'});
+    $('deadlineBox').hidden=true;
+    if(value===null||!value.trim())return;
+    const next=value.trim();
+    if(next!==oldName&&items[list].includes(next)){
+      await appDialog({title:'Такая задача уже есть',message:'В этом списке уже есть задача с таким названием.',ok:'Понятно'});
+      return;
+    }
+    const i=items[list].indexOf(oldName);if(i<0)return;
+    items[list][i]=next;setDeadline(list,oldName,'');setDeadline(list,next,field.value);
+    save();renderList();renderTabs();
+  }
+  function moveToTrash(name){
+    items[currentListName]=items[currentListName].filter(x=>x!==name);
+    trash.push({name,fromList:currentListName,deadline:deadlines[currentListName]?.[name]});setDeadline(currentListName,name,'');save();render();
+  }
+  function moveToTop(name){
+    const arr=items[currentListName];if(!arr)return;
+    if(arr[0]===name){renderList();return;}
+    const before=new Map();
+    listEl.querySelectorAll('.item[data-name]').forEach(el=>before.set(el.dataset.name,el.getBoundingClientRect()));
+    items[currentListName]=arr.filter(x=>x!==name);items[currentListName].unshift(name);save();renderList();
+    // FLIP: сначала сохраняем визуальные позиции строк, затем плавно сдвигаем их на новые места.
+    const afterEls=[...listEl.querySelectorAll('.item[data-name]')];
+    afterEls.forEach(el=>{
+      const prev=before.get(el.dataset.name);if(!prev)return;
+      const next=el.getBoundingClientRect();const dy=prev.top-next.top;
+      if(Math.abs(dy)<1)return;
+      el.style.transition='none';el.style.transform=`translateY(${dy}px)`;
+    });
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      afterEls.forEach(el=>{el.style.transition='transform .24s cubic-bezier(.2,.75,.25,1)';el.style.transform='';});
+    }));
+  }
+  function animateRowsAfterMutation(before){
+    const els=[...listEl.querySelectorAll('.item[data-name]')];
+    els.forEach(el=>{
+      const old=before.get(el.dataset.name);if(!old)return;
+      const now=el.getBoundingClientRect(),dy=old.top-now.top;
+      if(Math.abs(dy)>1){el.style.transition='none';el.style.transform=`translateY(${dy}px)`;}
+    });
+    requestAnimationFrame(()=>requestAnimationFrame(()=>els.forEach(el=>{
+      el.style.transition='transform .24s cubic-bezier(.2,.75,.25,1)';el.style.transform='';
+    })));
+  }
+  function animateSwipeAway(li,dx,done){
+    if(dx<0)buzz();
+    li.classList.remove('swiping');li.style.setProperty('--w','100%');['--i','--p','--l'].forEach(v=>li.style.setProperty(v,1));
+    const content=li.querySelector('.item-content');
+    content.style.transition='transform .2s cubic-bezier(.2,.75,.25,1)';
+    // Уводим карточку за пределы экрана, не ограничивая её движение невидимой границей.
+    content.style.transform=`translateX(${dx<0?-Math.max(innerWidth,500):Math.max(innerWidth,500)}px)`;
+    const before=new Map();
+    listEl.querySelectorAll('.item[data-name]').forEach(el=>{if(el!==li)before.set(el.dataset.name,el.getBoundingClientRect());});
+    setTimeout(()=>{done();if(!isTrash())animateRowsAfterMutation(before);},205);
+  }
+  // Перетаскивание за значок: только по вертикали и только в пределах списка.
+  function addReorder(li){
+    const handle=li.querySelector('.handle');
+    handle.addEventListener('pointerdown',e=>{
+      if(e.button!==0||insertInProgress)return;
+      e.preventDefault();
+      const id=e.pointerId,startY=e.clientY+scrollY,baseTop=li.offsetTop;
+      const slide=(el,change)=>{const from=el.offsetTop;change();el.animate([{transform:`translateY(${from-el.offsetTop}px)`},{transform:'none'}],{duration:180,easing:'ease-out'});};
+      li.style.transition='none';li.classList.add('item-dragging');
+      const move=ev=>{
+        if(ev.pointerId!==id)return;
+        if(ev.clientY<60)scrollBy(0,-8);else if(ev.clientY>innerHeight-60)scrollBy(0,8);
+        const rows=[...listEl.querySelectorAll('.task-item')],first=rows[0],last=rows[rows.length-1];
+        const top=Math.min(Math.max(baseTop+ev.clientY+scrollY-startY,first.offsetTop),last.offsetTop+last.offsetHeight-li.offsetHeight);
+        let prev,next;
+        while((prev=li.previousElementSibling)&&top<prev.offsetTop+prev.offsetHeight/2)slide(prev,()=>li.after(prev));
+        while((next=li.nextElementSibling)&&top+li.offsetHeight>next.offsetTop+next.offsetHeight/2)slide(next,()=>li.before(next));
+        li.style.transform=`translateY(${top-li.offsetTop}px)`;
+      };
+      const end=ev=>{
+        if(ev.pointerId!==id)return;
+        window.removeEventListener('pointermove',move);
+        window.removeEventListener('pointerup',end);
+        window.removeEventListener('pointercancel',end);
+        items[currentListName]=[...listEl.querySelectorAll('.task-item')].map(el=>el.dataset.name);
+        save();
+        li.style.transition='transform .18s ease';li.style.transform='';
+        setTimeout(()=>li.classList.remove('item-dragging'),190);
+      };
+      window.addEventListener('pointermove',move);
+      window.addEventListener('pointerup',end);
+      window.addEventListener('pointercancel',end);
+    });
+  }
+  // двойной мягкий «тук» при удалении
+  function buzz(){navigator.vibrate?.([18,45,30]);}
+  function swipeMove(li,dx){
+    const armed=Math.abs(dx)>=85;
+    if(armed&&!li.classList.contains('armed'))navigator.vibrate?.(12);
+    li.dataset.dir=dx<0?'left':'right';
+    li.classList.add('swiping');li.classList.toggle('armed',armed);
+    const w=Math.max(0,Math.abs(dx)-8),clamp=v=>Math.min(1,Math.max(0,v));
+    li.style.setProperty('--w',w+'px');
+    li.style.setProperty('--p',clamp(Math.abs(dx)/85));
+    li.style.setProperty('--i',clamp((w-10)/26));
+    // надпись проявляется только когда целиком помещается в капсулу
+    const label=li.querySelector(dx<0?'.swipe-delete em':'.swipe-top em');
+    li.style.setProperty('--l',clamp((w-label.offsetWidth)/8));
+    li.querySelector('.item-content').style.transform=`translateX(${dx}px)`;
+  }
+  function springBack(li){
+    li.classList.remove('swiping','armed');li.style.setProperty('--w','0px');li.style.setProperty('--i',0);li.style.setProperty('--p',0);li.style.setProperty('--l',0);
+    const content=li.querySelector('.item-content');
+    content.style.transition='transform .18s ease';content.style.transform='';
+    setTimeout(()=>{if(!content.style.transform)delete li.dataset.dir;},190);
+  }
+  function addTrashSwipe(li,index){
+    li.addEventListener('touchcancel',()=>springBack(li));
+    const content=li.querySelector('.item-content');
+    let sx=0,sy=0,dx=0,active=false,moved=false,axis=null;
+    li.addEventListener('touchstart',e=>{
+      sx=e.touches[0].clientX;sy=e.touches[0].clientY;dx=0;active=true;moved=false;axis=null;
+      content.style.transition='none';
+    },{passive:true});
+    li.addEventListener('touchmove',e=>{
+      if(!active)return;
+      dx=e.touches[0].clientX-sx;const dy=e.touches[0].clientY-sy;
+      if(!axis&&Math.max(Math.abs(dx),Math.abs(dy))>8)axis=Math.abs(dx)>Math.abs(dy)?'x':'y';
+      if(axis==='y'){active=false;return;}
+      if(axis==='x'){moved=true;swipeMove(li,dx);}
+    },{passive:true});
+    li.addEventListener('touchend',()=>{
+      if(!active)return;active=false;
+      if(!moved||Math.abs(dx)<85){springBack(li);return;}
+      const entry=trash[index];if(!entry)return;
+      if(dx>0){
+        animateSwipeAway(li,dx,()=>{
+          trash.splice(index,1);
+          if(!items[entry.fromList]){items[entry.fromList]=[];listNames.push(entry.fromList);}
+          if(!items[entry.fromList].includes(entry.name))items[entry.fromList].push(entry.name);
+          if(entry.deadline)setDeadline(entry.fromList,entry.name,entry.deadline);
+          save();render();
+        });
+      }else{
+        animateSwipeAway(li,dx,()=>{
+          trash.splice(index,1);save();render();
+        });
+      }
+    });
+  }
+  function addSwipe(li,name){
+    li.addEventListener('touchcancel',()=>springBack(li));
+    const content=li.querySelector('.item-content');
+    let sx=0,sy=0,dx=0,active=false,moved=false,axis=null;
+    li.addEventListener('touchstart',e=>{
+      if(e.target.closest('.handle'))return;
+      sx=e.touches[0].clientX;sy=e.touches[0].clientY;dx=0;active=true;moved=false;axis=null;
+      content.style.transition='none';li.dataset.swiped='false';
+    },{passive:true});
+    li.addEventListener('touchmove',e=>{
+      if(!active)return;
+      dx=e.touches[0].clientX-sx;const dy=e.touches[0].clientY-sy;
+      if(!axis&&Math.max(Math.abs(dx),Math.abs(dy))>8)axis=Math.abs(dx)>Math.abs(dy)?'x':'y';
+      if(axis==='y'){active=false;return;}
+      if(axis==='x'){moved=true;swipeMove(li,dx);}
+    },{passive:true});
+    li.addEventListener('touchend',()=>{
+      if(!active)return;active=false;
+      if(!moved||Math.abs(dx)<85){springBack(li);return;}
+      li.dataset.swiped='true';
+      animateSwipeAway(li,dx,()=>{
+        if(dx<0)moveToTrash(name);
+        else moveToTop(name);
+      });
+    });
+  }
+
+  function askComparison(newTask,existingTask,number,total){
+    $('insertProgress').textContent=`Сравнение ${number} · осталось не более ${total-number} шагов`;
+    insertLeft.textContent=newTask;insertRight.textContent=existingTask;
+    insertModal.style.display='flex';
+    return new Promise(resolve=>{pendingCompare=resolve;});
+  }
+  function finishComparison(answer){
+    if(!pendingCompare)return;
+    const resolve=pendingCompare;pendingCompare=null;
+    insertModal.style.display='none';resolve(answer);
+  }
+  async function binaryInsert(taskName,listName){
+    const arr=items[listName];
+    let low=0,high=arr.length,comparisons=0;
+    while(low<high){
+      const mid=Math.floor((low+high)/2);comparisons++;
+      const preferred=await askComparison(taskName,arr[mid],comparisons,Math.ceil(Math.log2(arr.length+1)));
+      if(preferred===null)return false;
+      if(preferred)high=mid;else low=mid+1;
+    }
+    arr.splice(low,0,taskName);save();return true;
+  }
+  function wireCompareButtons(){
+    insertLeft.onclick=()=>finishComparison(true);
+    insertRight.onclick=()=>finishComparison(false);
+    $('cancelInsertBtn').onclick=()=>finishComparison(null);
+    insertModal.addEventListener('click',e=>{if(e.target===insertModal)finishComparison(null);});
+    document.addEventListener('keydown',e=>{if(e.key==='Escape'&&pendingCompare)finishComparison(null);});
+  }
+  async function addTasks(){
+    if(insertInProgress||isTrash())return;
+    const lines=itemInput.value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+    if(!lines.length)return;
+    insertInProgress=true;$('floatingBtn').disabled=true;
+    const listName=currentListName;
+    let cancelled=false;
+    try{
+      for(const name of lines){
+        if(!items[listName].includes(name)){
+          if(autoSortCheckbox.checked&&items[listName].length){
+            const ok=await binaryInsert(name,listName);
+            if(!ok){cancelled=true;break;}
+          }else{items[listName].push(name);save();}
+        }
+      }
+      itemInput.value='';
+    }finally{
+      insertInProgress=false;$('floatingBtn').disabled=false;insertModal.style.display='none';
+      save();render();
+    }
+    if(cancelled) $('listHint').textContent='Добавление остановлено. Уже добавленные задачи сохранены.';
+  }
+
+  $('addListBtn').onclick=async()=>{
+    if(insertInProgress)return;
+    const value=await askPrompt('Новый список');
+    if(value===null||!value.trim())return;
+    const name=value.trim();
+    if(listNames.includes(name)){
+      await appDialog({title:'Такое название уже есть',message:'Выбери другое название.',ok:'Понятно'});
+      return;
+    }
+    listNames.push(name);items[name]=[];currentListName=name;save();render();
+  };
+  $('themeBtn').onclick=()=>{
+    const theme=document.documentElement.dataset.theme==='dark'?'light':'dark';
+    document.documentElement.dataset.theme=theme;localStorage.setItem(STORAGE.theme,theme);
+    $('themeBtn').innerHTML=`<i data-lucide="${theme==='dark'?'sun':'moon'}"></i>`;lucide.createIcons();
+  };
+  itemInput.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();addTasks();}});
+  $('floatingBtn').onclick=()=>{
+    if(isTrash()||insertInProgress)return;
+    if(itemInput.value.trim()){addTasks();return;}
+    itemInput.focus();
+    itemInput.scrollIntoView({behavior:'smooth',block:'center'});
+  };
+  autoSortCheckbox.addEventListener('change',()=>localStorage.setItem(STORAGE.auto,String(autoSortCheckbox.checked)));
+
+  document.addEventListener('pointerdown',e=>{if(currentDeleteModeTab&&!currentDeleteModeTab.contains(e.target))hideDeleteMode();});
+  $('deadlineClear').onclick=()=>{$('deadlineInput').value='';};
+  new MutationObserver(()=>document.querySelector('meta[name="theme-color"]').content=document.documentElement.dataset.theme==='dark'?'#07110f':'#e8efec').observe(document.documentElement,{attributeFilter:['data-theme']});
+  load();wireCompareButtons();render();lucide.createIcons();
+});
+</script>
+</body>
+</html>
