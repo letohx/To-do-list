@@ -2,8 +2,8 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#f6f7fb">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#000000">
 <title>28</title>
 <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
 <style>
@@ -180,7 +180,7 @@ transition:width .22s ease,opacity .22s,box-shadow .2s}
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<meta name="theme-color" content="#e8efec">
+<meta name="theme-color" content="#000000">
 <style>
 /* спокойные цвета свайпа без свечения */
 .item.item[data-dir] .item-content{box-shadow:inset 0 0 0 1px var(--line)}
@@ -191,6 +191,31 @@ transition:width .22s ease,opacity .22s,box-shadow .2s}
 .item.item .swipe-bg>span{background:linear-gradient(160deg,var(--c1),var(--c2))}
 .swipe-bg em{text-shadow:none}.swipe-bg svg.lucide{filter:none}
 #clearTrashBtn,.list-tab.trash.active{background:#ad5254;box-shadow:none}
+</style>
+<style>
+/* быстрее: без движущегося фона и размытия под карточками и окнами */
+body::before{animation:none}
+.item,#appDialog,#insertSortCard,#appDialog .dialog-card,#insertSortInner{-webkit-backdrop-filter:none;backdrop-filter:none}
+#appDialog .dialog-card,#insertSortInner{background:var(--solid)}
+#appDialog .dialog-card{max-height:calc(100% - 16px);overflow-y:auto}
+textarea,input,button{font-family:Onest,system-ui,sans-serif}
+textarea,.name{font-size:16px;font-weight:500;line-height:1.4}
+.input-group{position:relative}
+#itemInput{display:block;width:100%;box-sizing:border-box;padding-right:52px;overflow-y:auto}
+#expandBtn{position:absolute;top:10px;right:12px;width:34px;height:34px;padding:7px;border:0;border-radius:50%;background:var(--solid);color:var(--muted)}
+#expandBtn[hidden]{display:none}#expandBtn svg{display:block;width:20px;height:20px}
+.input-group.full{position:fixed;inset:0;z-index:30;background:var(--bg);padding:calc(10px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom))}
+.input-group.full #itemInput{height:100%;max-height:none;padding-bottom:96px}
+.input-group.full #expandBtn{top:calc(20px + env(safe-area-inset-top));right:22px}
+.writing-full #floatingBtn{z-index:31}
+#dialogInput{width:100%;box-sizing:border-box;resize:none;overflow-y:auto;padding:13px 16px;border-radius:16px;border:1px solid color-mix(in srgb,var(--text) 18%,transparent);background:transparent;color:var(--text);margin:0 0 14px}
+.trash-swipe-item .item-content,.item.trash-swipe-item .item-content{min-height:74px}
+.item.trash-swipe-item .swipe-bg>.swipe-delete{gap:2px}
+.trash-swipe-item .swipe-delete svg.lucide{width:18px;height:18px}.trash-swipe-item .swipe-delete em{font-size:11.5px}
+/* чёрные системные полосы в установленном приложении */
+html::before,body::after{content:"";position:fixed;left:0;right:0;background:#000;z-index:100;pointer-events:none}
+html::before{top:0;height:env(safe-area-inset-top)}body::after{bottom:0;height:env(safe-area-inset-bottom)}
+body{padding-top:calc(20px + env(safe-area-inset-top))}
 </style>
 </head>
 <body data-theme="light">
@@ -203,14 +228,14 @@ transition:width .22s ease,opacity .22s,box-shadow .2s}
 
 <div class="toolbar">
   <div class="input-group">
-    <textarea id="itemInput" placeholder="Добавить задачу или вставить несколько строк"></textarea>
+    <textarea id="itemInput" placeholder="Добавить задачу или вставить несколько строк"></textarea><button type="button" id="expandBtn" aria-label="Развернуть" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path id="expandIcon" d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button>
   </div>
 </div>
 <label class="option"><input type="checkbox" id="autoSortCheckbox"><span>Сразу определять место новой задачи бинарным сравнением</span></label>
 <div class="hint" id="listHint">Нажми на задачу, чтобы изменить её. Перетаскивай за значок справа, чтобы поменять порядок вручную.</div>
 
 <ul id="list"></ul>
-<div id="appDialog"><div class="dialog-card"><h3 id="dialogTitle"></h3><p id="dialogMessage"></p><input id="dialogInput" style="display:none"><div id="deadlineBox" hidden><label for="deadlineInput">Дедлайн (дата и время)</label><input type="datetime-local" id="deadlineInput"><button type="button" id="deadlineClear" class="mini-btn">Убрать дедлайн</button></div><div class="dialog-actions"><button class="dialog-cancel" id="dialogCancel">Отмена</button><button class="dialog-ok" id="dialogOk">Подтвердить</button></div></div></div>
+<div id="appDialog"><div class="dialog-card"><h3 id="dialogTitle"></h3><p id="dialogMessage"></p><textarea id="dialogInput" rows="1" style="display:none"></textarea><div id="deadlineBox" hidden><label for="deadlineInput">Дедлайн (дата и время)</label><input type="datetime-local" id="deadlineInput"><button type="button" id="deadlineClear" class="mini-btn">Убрать дедлайн</button></div><div class="dialog-actions"><button class="dialog-cancel" id="dialogCancel">Отмена</button><button class="dialog-ok" id="dialogOk">Подтвердить</button></div></div></div>
 <div id="insertSortCard" role="dialog" aria-modal="true" aria-labelledby="insertTitle">
   <div id="insertSortInner">
     <h2 id="insertTitle">Что важнее?</h2>
@@ -220,7 +245,7 @@ transition:width .22s ease,opacity .22s,box-shadow .2s}
       <button id="insertRightBtn" class="compare-btn"></button>
     </div>
     <div id="insertProgress">Сравнение</div>
-    <button id="cancelInsertBtn">Отменить добавление</button>
+    <button id="cancelInsertBtn">Добавить в конец без сравнения</button>
   </div>
 </div>
 <button id="floatingBtn" title="Добавить задачу"><i data-lucide="plus"></i></button>
@@ -269,6 +294,24 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   function isTrash(){return currentListName==='trash';}
   function hideDeleteMode(){if(currentDeleteModeTab){currentDeleteModeTab.classList.remove('delete-mode');currentDeleteModeTab=null;}}
+  function fit(el,max){
+    el.style.height='auto';
+    el.style.height=Math.min(el.scrollHeight+2,max)+'px';
+    return el.scrollHeight+2>max;
+  }
+  function fitInput(){
+    const group=itemInput.parentElement,full=group.classList.contains('full');
+    let long=false;
+    if(full)itemInput.style.height='';else long=fit(itemInput,132);
+    $('expandBtn').hidden=!(full||long);
+  }
+  function setFull(on){
+    document.body.classList.toggle('writing-full',on);
+    itemInput.parentElement.classList.toggle('full',on);
+    $('expandIcon').setAttribute('d',on?'M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7':'M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7');
+    $('expandBtn').setAttribute('aria-label',on?'Свернуть':'Развернуть');
+    fitInput();
+  }
   function appDialog({title='Подтвердите действие',message='',value='',input=false,ok='Подтвердить'}={}){
     return new Promise(resolve=>{
       const root=$('appDialog'),field=$('dialogInput');
@@ -279,8 +322,12 @@ document.addEventListener('DOMContentLoaded', () => {
       $('dialogOk').onclick=()=>finish(input?field.value:true);
       $('dialogCancel').onclick=()=>finish(input?null:false);
       root.onclick=e=>{if(e.target===root)finish(input?null:false);};
-      document.onkeydown=e=>{if(e.key==='Escape')finish(input?null:false);if(e.key==='Enter'&&input)finish(field.value);};
-      if(input){field.focus();field.select();}
+      document.onkeydown=e=>{if(e.key==='Escape')finish(input?null:false);if(e.key==='Enter'&&input){e.preventDefault();finish(field.value);}};
+      if(input){
+        fit(field,Math.round(innerHeight*.35));
+        // при редактировании задачи клавиатура открывается только по тапу в поле
+        if($('deadlineBox').hidden){field.focus();field.setSelectionRange(field.value.length,field.value.length);}
+      }
     });
   }
   const askConfirm=(message,title='Подтвердите действие')=>appDialog({title,message,ok:'Да, продолжить'});
@@ -468,7 +515,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const value=await appDialog({title:'Задача',message:'',value:oldName,input:true,ok:'Сохранить'});
     $('deadlineBox').hidden=true;
     if(value===null||!value.trim())return;
-    const next=value.trim();
+    const next=value.trim().replace(/\s*\n+\s*/g,' ');
     if(next!==oldName&&items[list].includes(next)){
       await appDialog({title:'Такая задача уже есть',message:'В этом списке уже есть задача с таким названием.',ok:'Понятно'});
       return;
@@ -639,6 +686,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function askComparison(newTask,existingTask,number,total){
+    document.activeElement?.blur();
     $('insertProgress').textContent=`Сравнение ${number} · осталось не более ${total-number} шагов`;
     insertLeft.textContent=newTask;insertRight.textContent=existingTask;
     insertModal.style.display='flex';
@@ -671,24 +719,23 @@ document.addEventListener('DOMContentLoaded', () => {
     if(insertInProgress||isTrash())return;
     const lines=itemInput.value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
     if(!lines.length)return;
-    insertInProgress=true;$('floatingBtn').disabled=true;
+    insertInProgress=true;$('floatingBtn').disabled=true;setFull(false);
     const listName=currentListName;
-    let cancelled=false;
     try{
       for(const name of lines){
-        if(!items[listName].includes(name)){
-          if(autoSortCheckbox.checked&&items[listName].length){
-            const ok=await binaryInsert(name,listName);
-            if(!ok){cancelled=true;break;}
-          }else{items[listName].push(name);save();}
+        if(items[listName].includes(name))continue;
+        if(autoSortCheckbox.checked&&items[listName].length){
+          if(await binaryInsert(name,listName))continue;
+          // отмена: задача уходит в конец, сравнение выключается
+          autoSortCheckbox.checked=false;localStorage.setItem(STORAGE.auto,'false');
         }
+        items[listName].push(name);save();
       }
       itemInput.value='';
     }finally{
       insertInProgress=false;$('floatingBtn').disabled=false;insertModal.style.display='none';
-      save();render();
+      save();render();fitInput();
     }
-    if(cancelled) $('listHint').textContent='Добавление остановлено. Уже добавленные задачи сохранены.';
   }
 
   $('addListBtn').onclick=async()=>{
@@ -707,7 +754,12 @@ document.addEventListener('DOMContentLoaded', () => {
     document.documentElement.dataset.theme=theme;localStorage.setItem(STORAGE.theme,theme);
     $('themeBtn').innerHTML=`<i data-lucide="${theme==='dark'?'sun':'moon'}"></i>`;lucide.createIcons();
   };
-  itemInput.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();addTasks();}});
+  itemInput.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!itemInput.parentElement.classList.contains('full')){e.preventDefault();addTasks();}});
+  $('floatingBtn').addEventListener('pointerdown',e=>e.preventDefault());
+  $('expandBtn').addEventListener('pointerdown',e=>e.preventDefault());
+  $('expandBtn').onclick=()=>setFull(!itemInput.parentElement.classList.contains('full'));
+  itemInput.addEventListener('input',fitInput);
+  $('dialogInput').addEventListener('input',e=>fit(e.target,Math.round(innerHeight*.35)));
   $('floatingBtn').onclick=()=>{
     if(isTrash()||insertInProgress)return;
     if(itemInput.value.trim()){addTasks();return;}
@@ -718,7 +770,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
   document.addEventListener('pointerdown',e=>{if(currentDeleteModeTab&&!currentDeleteModeTab.contains(e.target))hideDeleteMode();});
   $('deadlineClear').onclick=()=>{$('deadlineInput').value='';};
-  new MutationObserver(()=>document.querySelector('meta[name="theme-color"]').content=document.documentElement.dataset.theme==='dark'?'#07110f':'#e8efec').observe(document.documentElement,{attributeFilter:['data-theme']});
   load();wireCompareButtons();render();lucide.createIcons();
 });
 </script>
