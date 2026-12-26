@@ -257,6 +257,17 @@ body{padding-top:calc(20px + env(safe-area-inset-top))}
 [data-theme="dark"] #floatingBtn{background:linear-gradient(145deg,rgba(255,255,255,.06),rgba(34,185,127,.03))}
 .item.flown .swipe-bg svg,.item.flown .swipe-bg em{opacity:0!important;transition:none}
 </style>
+<style>
+/* бинарная сортировка: стеклянная строка с переключателем */
+.option{display:flex;flex-direction:row-reverse;align-items:center;justify-content:space-between;gap:14px;margin:12px 0 16px;padding:13px 14px 13px 20px;border-radius:24px;border:1px solid var(--line);background:linear-gradient(135deg,rgba(255,255,255,.34),rgba(255,255,255,.08));box-shadow:var(--edge);color:var(--text);font-size:13.5px;font-weight:500;line-height:1.35;cursor:pointer}
+[data-theme="dark"] .option{background:linear-gradient(135deg,rgba(255,255,255,.08),rgba(255,255,255,.02))}
+.option input[type="checkbox"]{-webkit-appearance:none;appearance:none;position:relative;flex:none;width:50px;height:30px;margin:0;border:0;border-radius:99px;background:color-mix(in srgb,var(--text) 16%,transparent);box-shadow:inset 0 1px 3px rgba(0,0,0,.14);cursor:pointer;transition:background-color .25s}
+.option input[type="checkbox"]::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:linear-gradient(160deg,#fff,#e8f4f0);box-shadow:0 2px 6px rgba(0,0,0,.22);transition:transform .3s cubic-bezier(.3,1.5,.5,1),width .2s}
+.option input[type="checkbox"]:checked{background:linear-gradient(135deg,var(--accent),var(--accent2))}
+.option input[type="checkbox"]:checked::after{transform:translateX(20px)}
+.option input[type="checkbox"]:active::after{width:28px}
+.option input[type="checkbox"]:checked:active::after{transform:translateX(16px)}
+</style>
 </head>
 <body data-theme="light">
 <header class="top"><h1>28</h1><button id="themeBtn" class="icon-btn" title="Сменить тему" aria-label="Сменить тему"><i data-lucide="moon"></i></button></header>
@@ -677,8 +688,8 @@ document.addEventListener('DOMContentLoaded', () => {
     };
     const icon=capsule.querySelector('svg'),label=capsule.querySelector('em');
     if(kind==='top'){
-      // стрелка взлетает, за ней два «эха»
-      [0,90,180].forEach((delay,i)=>fly(icon,[{opacity:1-i*.3,transform:'translateY(0) scale(1.2)'},{opacity:0,transform:'translateY(-110px) scale(.8,1.5)'}],560,delay));
+      // одна стрелка: чуть приседает и плавно взлетает
+      fly(icon,[{opacity:1,transform:'translateY(0) scale(1.2)'},{opacity:1,transform:'translateY(5px) scale(1.25,1.05)',offset:.18},{opacity:.9,transform:'translateY(-48px) scale(1.15,1.35)',offset:.65},{opacity:0,transform:'translateY(-90px) scale(.9,1.5)'}],620);
       fly(label,[{opacity:1,transform:'none',filter:'blur(0)'},{opacity:0,transform:'translateY(-28px)',filter:'blur(4px)'}],420);
     }else if(kind==='restore'){
       fly(icon,[{opacity:1,transform:'scale(1.2) rotate(0)'},{opacity:1,transform:'translateY(-28px) scale(1.5) rotate(-220deg)',offset:.6},{opacity:0,transform:'translateY(-52px) scale(.6) rotate(-360deg)'}],620);
