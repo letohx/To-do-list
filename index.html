@@ -242,6 +242,21 @@ body{padding-top:calc(20px + env(safe-area-inset-top))}
 .item.item-dragging::after{opacity:1}
 [data-theme="dark"] .item::after{background:linear-gradient(135deg,rgba(255,255,255,.14),rgba(255,255,255,0) 45%,rgba(255,255,255,.08))}
 </style>
+<style>
+/* прозрачнее: пункты и плюс */
+.item{background:linear-gradient(135deg,rgba(255,255,255,.42),rgba(255,255,255,.13))}
+[data-theme="dark"] .item{background:linear-gradient(135deg,rgba(255,255,255,.08),rgba(255,255,255,.02))}
+#floatingBtn{background:linear-gradient(145deg,rgba(255,255,255,.3),rgba(150,215,200,.1));-webkit-backdrop-filter:blur(7px) saturate(190%);backdrop-filter:blur(7px) saturate(190%)}
+[data-theme="dark"] #floatingBtn{background:linear-gradient(145deg,rgba(255,255,255,.11),rgba(34,185,127,.07))}
+</style>
+<style>
+/* ещё прозрачнее */
+.item{background:linear-gradient(135deg,rgba(255,255,255,.26),rgba(255,255,255,.05))}
+[data-theme="dark"] .item{background:linear-gradient(135deg,rgba(255,255,255,.055),rgba(255,255,255,.008))}
+#floatingBtn{background:linear-gradient(145deg,rgba(255,255,255,.16),rgba(150,215,200,.04));-webkit-backdrop-filter:blur(4px) saturate(180%);backdrop-filter:blur(4px) saturate(180%)}
+[data-theme="dark"] #floatingBtn{background:linear-gradient(145deg,rgba(255,255,255,.06),rgba(34,185,127,.03))}
+.item.flown .swipe-bg svg,.item.flown .swipe-bg em{opacity:0!important;transition:none}
+</style>
 </head>
 <body data-theme="light">
 <header class="top"><h1>28</h1><button id="themeBtn" class="icon-btn" title="Сменить тему" aria-label="Сменить тему"><i data-lucide="moon"></i></button></header>
@@ -487,7 +502,7 @@ document.addEventListener('DOMContentLoaded', () => {
       clearTrash.innerHTML=`<span class="trash-title">Корзина<small>Задач: ${trash.length}</small></span><button id="clearTrashBtn" class="mini-btn"><i data-lucide="trash-2"></i>Очистить всё</button>`;
       listEl.appendChild(clearTrash);
       $('clearTrashBtn').onclick=async()=>{
-        if(trash.length&&await askConfirm('Удалить все задачи из корзины навсегда?','Очистить корзину')){trash=[];buzz();save();render();}
+        if(trash.length&&await askConfirm('Удалить все задачи из корзины навсегда?','Очистить корзину')){listEl.querySelectorAll('.trash-swipe-item').forEach(dust);trash=[];buzz();save();setTimeout(render,460);}
       };
       if(!trash.length){const empty=document.createElement('li');empty.className='empty';empty.textContent='Корзина пуста';listEl.appendChild(empty);return;}
       trash.forEach((task,index)=>{
@@ -584,6 +599,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   function animateSwipeAway(li,dx,done){
     if(dx<0)buzz();
+    flourish(li,dx);
     li.classList.remove('swiping');li.style.setProperty('--w','100%');['--i','--p','--l'].forEach(v=>li.style.setProperty(v,1));
     const content=li.querySelector('.item-content');
     content.style.transition='transform .2s cubic-bezier(.2,.75,.25,1)';
@@ -645,6 +661,35 @@ document.addEventListener('DOMContentLoaded', () => {
     li.style.setProperty('--l',clamp((w-label.offsetWidth)/8));
     li.querySelector('.item-content').style.transform=`translateX(${dx}px)`;
   }
+  // в момент срабатывания значок и надпись красиво улетают (копия живёт поверх списка)
+  function flourish(li,dx){
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    const kind=dx<0?'delete':li.classList.contains('trash-swipe-item')?'restore':'top';
+    const capsule=li.querySelector(dx<0?'.swipe-delete':'.swipe-top');
+    const color=getComputedStyle(capsule).color;
+    const fly=(node,frames,duration,delay=0)=>{
+      if(!node)return;
+      const r=node.getBoundingClientRect(),copy=node.cloneNode(true),cs=getComputedStyle(node);
+      copy.removeAttribute('class');
+      copy.style.cssText=`position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;margin:0;color:${color};font:${cs.font};text-align:center;white-space:nowrap;z-index:45;pointer-events:none;opacity:0`;
+      document.body.appendChild(copy);
+      copy.animate(frames,{duration,delay,easing:'cubic-bezier(.3,.6,.3,1)',fill:'forwards'}).onfinish=()=>copy.remove();
+    };
+    const icon=capsule.querySelector('svg'),label=capsule.querySelector('em');
+    if(kind==='top'){
+      // стрелка взлетает, за ней два «эха»
+      [0,90,180].forEach((delay,i)=>fly(icon,[{opacity:1-i*.3,transform:'translateY(0) scale(1.2)'},{opacity:0,transform:'translateY(-110px) scale(.8,1.5)'}],560,delay));
+      fly(label,[{opacity:1,transform:'none',filter:'blur(0)'},{opacity:0,transform:'translateY(-28px)',filter:'blur(4px)'}],420);
+    }else if(kind==='restore'){
+      fly(icon,[{opacity:1,transform:'scale(1.2) rotate(0)'},{opacity:1,transform:'translateY(-28px) scale(1.5) rotate(-220deg)',offset:.6},{opacity:0,transform:'translateY(-52px) scale(.6) rotate(-360deg)'}],620);
+      fly(label,[{opacity:1,letterSpacing:'0px'},{opacity:0,letterSpacing:'3px',filter:'blur(4px)'}],450);
+    }else{
+      // корзина встряхивается и растворяется
+      fly(icon,[{opacity:1,transform:'scale(1.2)'},{opacity:1,transform:'scale(1.45) rotate(-16deg)',offset:.2},{opacity:1,transform:'scale(1.45) rotate(14deg)',offset:.4},{opacity:0,transform:'translateY(16px) scale(.2) rotate(0)',filter:'blur(5px)'}],560);
+      fly(label,[{opacity:1,filter:'blur(0)'},{opacity:0,transform:'scale(1.25)',filter:'blur(6px)'}],400);
+    }
+    li.classList.add('flown');
+  }
   function springBack(li){
     li.classList.remove('swiping','armed');li.style.setProperty('--w','0px');li.style.setProperty('--i',0);li.style.setProperty('--p',0);li.style.setProperty('--l',0);
     const content=li.querySelector('.item-content');
@@ -670,20 +715,85 @@ document.addEventListener('DOMContentLoaded', () => {
       if(!active)return;active=false;
       if(!moved||Math.abs(dx)<85){springBack(li);return;}
       const entry=trash[index];if(!entry)return;
+      li.style.pointerEvents='none';
       if(dx>0){
-        animateSwipeAway(li,dx,()=>{
-          trash.splice(index,1);
+        flourish(li,dx);li.classList.remove('swiping');
+        content.style.transition='transform .22s ease-in';content.style.transform=`translateX(${innerWidth}px)`;
+        li.animate([{opacity:1},{opacity:0}],{duration:220,fill:'forwards'});
+        setTimeout(()=>removeFromTrash(li,entry,()=>{
           if(!items[entry.fromList]){items[entry.fromList]=[];listNames.push(entry.fromList);}
           if(!items[entry.fromList].includes(entry.name))items[entry.fromList].push(entry.name);
           if(entry.deadline)setDeadline(entry.fromList,entry.name,entry.deadline);
-          save();render();
-        });
+        }),220);
       }else{
-        animateSwipeAway(li,dx,()=>{
-          trash.splice(index,1);save();render();
-        });
+        // карточка возвращается на место и рассыпается в пыль
+        // никаких пауз: пыль и подъём соседних пунктов идут одновременно
+        buzz();flourish(li,dx);
+        li.classList.remove('swiping','armed');delete li.dataset.dir;
+        content.style.transition='none';content.style.transform='';
+        dust(li);closeGap(li);
+        setTimeout(()=>removeFromTrash(li,entry),660);
       }
     });
+  }
+  // убирает запись и плавно поднимает остальные пункты
+  function removeFromTrash(li,entry,extra){
+    const at=trash.indexOf(entry);if(at<0)return;
+    const rows=()=>[...listEl.querySelectorAll('.trash-swipe-item')];
+    const tops=rows().filter(el=>el!==li).map(el=>el.getBoundingClientRect().top);
+    trash.splice(at,1);if(extra)extra();save();render();
+    if(!isTrash())return;
+    rows().forEach((el,i)=>{
+      const move=tops[i]-el.getBoundingClientRect().top;
+      if(move)el.animate([{transform:`translateY(${move}px)`},{transform:'none'}],{duration:320,easing:'cubic-bezier(.2,.8,.2,1)'});
+    });
+  }
+  function closeGap(li){
+    const next=li.nextElementSibling;if(!next)return;
+    const gap=next.offsetTop-li.offsetTop;
+    for(let el=next;el;el=el.nextElementSibling)
+      el.animate([{transform:'none'},{transform:`translateY(${-gap}px)`}],{duration:540,delay:110,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'});
+  }
+  // «щелчок Таноса»: карточка тает слева направо и превращается в прозрачную пыль
+  function dust(li){
+    const box=li.getBoundingClientRect(),w=Math.round(box.width),h=Math.round(box.height);
+    if(!w||!h||box.bottom<0||box.top>innerHeight)return;
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches){li.style.visibility='hidden';return;}
+    const pad=90,ratio=Math.min(devicePixelRatio||1,2);
+    // какие точки заняты буквами
+    const text=document.createElement('canvas');text.width=w;text.height=h;
+    const t2=text.getContext('2d',{willReadFrequently:true});
+    t2.font='600 16px Onest, system-ui, sans-serif';t2.textBaseline='middle';
+    t2.fillText(li.querySelector('.name')?.textContent||'',20,h/2,w-110);
+    const data=t2.getImageData(0,0,w,h).data;
+    const dark=document.documentElement.dataset.theme==='dark';
+    const tints=dark?['#8ff0d2','#9cc8ff','#f3a9c0','#ffffff']:['#4fbfa2','#7fa9e8','#d98ca6','#b4a0d8'];
+    const ink=getComputedStyle(li.querySelector('.name')||li).color,parts=[];
+    const add=(x,y,color,size,alpha)=>parts.push({x,y:y+pad,color,size,alpha,delay:x/w*360+Math.random()*90,vx:8+Math.random()*60,vy:-55+Math.random()*75,wave:Math.random()*6.3,life:380+Math.random()*340});
+    for(let y=1;y<h;y+=2)for(let x=0;x<w;x+=2)if(data[(y*w+x)*4+3]>110)add(x,y,ink,1.5,.85);
+    for(let i=0;i<Math.min(1100,w*h/22);i++){
+      const x=Math.random()*w;
+      add(x,Math.random()*h,tints[Math.min(3,Math.floor(x/w*3+Math.random()))],.6+Math.random()*1.3,.25+Math.random()*.4);
+    }
+    const canvas=document.createElement('canvas'),cw=w+80,ch=h+pad*2;
+    canvas.width=cw*ratio;canvas.height=ch*ratio;
+    canvas.style.cssText=`position:fixed;left:${box.left}px;top:${box.top-pad}px;width:${cw}px;height:${ch}px;z-index:40;pointer-events:none`;
+    document.body.appendChild(canvas);
+    const c=canvas.getContext('2d');c.scale(ratio,ratio);
+    li.animate([{clipPath:'inset(0 0 0 0% round 24px)',opacity:1},{clipPath:'inset(0 0 0 100% round 24px)',opacity:.4}],{duration:420,easing:'linear',fill:'forwards'});
+    const start=performance.now();
+    (function frame(now){
+      const t=now-start;let alive=false;
+      c.clearRect(0,0,cw,ch);
+      for(const q of parts){
+        const k=(t-q.delay)/q.life;
+        if(k<0){alive=true;continue;}
+        if(k>=1)continue;
+        alive=true;c.globalAlpha=q.alpha*(1-k)*Math.min(1,k*6);c.fillStyle=q.color;
+        c.beginPath();c.arc(q.x+q.vx*k*k,q.y+q.vy*k*k+Math.sin(q.wave+k*5)*4*k,q.size*(1-k*.5),0,6.3);c.fill();
+      }
+      if(alive)requestAnimationFrame(frame);else canvas.remove();
+    })(start);
   }
   function addSwipe(li,name){
     li.addEventListener('touchcancel',()=>springBack(li));
