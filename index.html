@@ -345,6 +345,29 @@ body.typing #toTopBtn,body.writing-full #toTopBtn{display:none}
 .list-tab{padding:9px 9px;gap:5px;letter-spacing:-.012em}
 .list-tab .badge{min-width:18px;padding-left:5px;padding-right:5px}
 </style>
+<style>
+body{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;box-sizing:border-box;padding-bottom:calc(18px + env(safe-area-inset-bottom))}
+ul#list{margin-bottom:0}
+#quote{margin:auto 0 0;padding:22px 80px 0 4px;color:var(--muted)}
+#quote .pages{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+#quote .pages::-webkit-scrollbar{display:none}
+#quote .page{flex:0 0 100%;box-sizing:border-box;padding:0 4px;min-height:70px;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;justify-content:flex-end}
+#quote p{margin:0;font-size:12.5px;line-height:1.45;opacity:.9}
+#quote .page:first-child p{font-style:italic}
+#quote small{margin-top:3px;font-size:10.5px;line-height:1.35;opacity:.68}
+#quote .dots{display:flex;gap:5px;padding:7px 4px 0}
+#quote .dots i{width:5px;height:5px;border-radius:9px;background:currentColor;opacity:.28;transition:width .2s,opacity .2s}
+#quote .dots i.on{width:14px;opacity:.7}
+body.typing #quote,body.writing-full #quote{visibility:hidden}
+</style>
+<style>
+/* панель идёт от края до края: тает по краям и проезжает под стеклянным плюсом */
+#quote{margin-left:-14px;margin-right:-14px;padding-left:0;padding-right:0}
+#quote .pages{-webkit-mask-image:linear-gradient(90deg,transparent,#000 26px,#000 calc(100% - 16px),transparent);mask-image:linear-gradient(90deg,transparent,#000 26px,#000 calc(100% - 16px),transparent)}
+#quote .page{padding:0 94px 0 20px}
+#quote .dots{padding-left:20px}
+#quote small{white-space:pre-line}
+</style>
 </head>
 <body data-theme="light">
 <header class="top"><h1>28</h1><button id="themeBtn" class="icon-btn" title="Сменить тему" aria-label="Сменить тему"><i data-lucide="moon"></i></button></header>
@@ -1183,6 +1206,160 @@ document.addEventListener('DOMContentLoaded', () => {
   document.body.appendChild(up);
   up.onclick=()=>scrollTo({top:0,behavior:'smooth'});
   addEventListener('scroll',()=>up.classList.toggle('show',scrollY>innerHeight*.8),{passive:true});
+  // нижняя панель: цитата, погода с советом о мойке, биткоин
+  const quotes=[["Сознание — либо иллюзия, либо есть повсюду, в разной степени.","Маск, пост в X, 2026"],
+    ["Цена — то, что вы платите. Ценность — то, что получаете.","Баффет, письмо акционерам, 2008 (слова Б. Грэма)"],
+    ["Когда что-то достаточно важно, делаешь это, даже если шансы против тебя.","Маск, 60 Minutes, 2012"],
+    ["Только когда уходит отлив, видно, кто плавал голым.","Баффет, письмо акционерам, 2001"],
+    ["Лучшая деталь — та, которой нет.","Маск, о Starship, 2019"],
+    ["Самое важное, оказавшись в яме, — перестать копать.","Баффет, письмо акционерам, 1990"],
+    ["Мы намерены потерпеть неудачу каким-нибудь новым способом.","Маск, Wired Science, 2007"],
+    ["Когда с неба льётся золото, берите ведро, а не напёрсток.","Баффет, письмо акционерам, 2009"],
+    ["Хочешь небольшое состояние на ракетах — начни с большого.","Маск, Wired Science, 2007"],
+    ["Лучшее, что можно сделать, — вложиться в себя.","Баффет, собрание Berkshire, 2009"],
+    ["Числа никогда не заменят талант.","Маск, Wired Science, 2007"],
+    ["Вам даны одно тело и один разум на всю жизнь.","Баффет, собрание Berkshire, 2008"],
+    ["Я мог либо смотреть, как это происходит, либо участвовать.","Маск, Wired Science, 2007"],
+    ["Бездействие кажется нам разумным поведением.","Баффет, письмо акционерам, 1996"],
+    ["Если график длинный, он неверный.","Маск, о Starship, 2019"],
+    ["Для каждого пузыря где-то ждёт своя булавка.","Баффет, письмо акционерам, 2000"],
+    ["Если конструкцию долго строить, она неправильная.","Маск, о Starship, 2019"],
+    ["Время — друг отличного бизнеса и враг посредственного.","Баффет, письмо акционерам, 1989"],
+    ["Лучший процесс — отсутствие процесса.","Маск, о Starship, 2019"],
+    ["Бойтесь, когда другие жадничают, и жадничайте, когда другие боятся.","Баффет, письмо акционерам, 1986"],
+    ["Технологии не улучшаются сами. Для этого должно много работать множество людей.","Маск, выступление"],
+    ["Наш любимый срок владения — вечность.","Баффет, письмо акционерам, 1988"],
+    ["Машина, которая делает машину, намного сложнее самой машины.","Маск, о производстве"],
+    ["Ничто так не усыпляет разум, как большие лёгкие деньги.","Баффет, письмо акционерам, 2000"],
+    ["Если ничего не производить, ничего и не будет.","Маск, подкаст Джо Рогана, 2020"],
+    ["Берегитесь умников с формулами.","Баффет, письмо акционерам, 2008"],
+    ["Выбирайте того, кто вам нравится, даже если другой предлагает больше.","Маск, PandoDaily, 2012"],
+    ["Не готовы держать акцию десять лет — не берите и на десять минут.","Баффет, письмо акционерам, 1996"],
+    ["Жизнь должна быть больше, чем решение ежедневных проблем.","Маск, конгресс IAC, 2016"],
+    ["Нужно дождаться своей идеальной подачи.","Баффет, собрание Berkshire, 1996"],
+    ["Наш долг — сберечь свет сознания для будущего.","Маск, выступление"],
+    ["Нужно знать, чего не знаешь, и не соблазняться этим.","Баффет, собрание Berkshire, 2002"],
+    ["Нам нужно научиться иметь то, что мы любим, и не разрушить мир.","Маск, 60 Minutes, 2012"],
+    ["Зависть из семи смертных грехов, пожалуй, самый глупый.","Баффет, собрание Berkshire, 2007 (вслед за Мангером)"],
+    ["Лучшая защита от инфляции — ваша способность зарабатывать.","Баффет, собрание Berkshire, 2009"],
+    ["Бухгалтерия — это язык бизнеса.","Баффет, собрание Berkshire, 1998"],
+    ["Мы не станем рисковать нужным ради того, что нам не нужно.","Баффет, собрание Berkshire, 2012"],
+    ["Мистер Рынок должен вам служить, а не вести за собой.","Баффет, письмо акционерам, 1987"],
+    ["Чаще всего дёшево бывает из-за пессимизма.","Баффет, письмо акционерам, 1990"],
+    ["Оказались в дырявой лодке — лучше смените её, чем латать дыры.","Баффет, письмо акционерам, 1985"],
+    ["Узнать, что был неправ, бывает очень весело.","Баффет, собрание Berkshire, 2017"],
+    ["Достаточно всего нескольких побед, чтобы случились чудеса.","Баффет, письмо акционерам, 2022"],
+    ["Результаты приходят и уходят. Комиссии остаются всегда.","Баффет, письмо акционерам, 2017"],
+    ["Нельзя терять репутацию — ни крупицы.","Баффет, записка менеджерам, 2010"],
+    ["Вялость на грани лени — основа нашего стиля инвестиций.","Баффет, письмо акционерам, 1990"],
+    ["Чем больше суеты у инвесторов, тем ниже их доходность.","Баффет, письмо акционерам, 2005"],
+    ["Деньги всегда текут туда, где есть возможности.","Баффет, письмо акционерам, 2010"],
+    ["Не нужно быть экспертом по каждой компании.","Баффет, письмо акционерам, 1996"]];
+  const panel=document.createElement('section');panel.id='quote';
+  panel.innerHTML='<div class="pages"><div class="page"><p></p><small></small></div><div class="page"><p>Браслав: загружаю погоду…</p><small></small></div><div class="page"><p>Биткоин: загружаю цену…</p><small></small></div><div class="page"><p>Курсы: загружаю…</p><small></small></div></div><div class="dots"><i></i><i></i><i></i><i></i></div>';
+  listEl.after(panel);
+  const pages=panel.querySelector('.pages'),[quotePage,weatherPage,coinPage,moneyPage]=pages.children,dots=panel.querySelectorAll('.dots i');
+  const fill=(page,main,sub)=>{page.children[0].textContent=main;page.children[1].textContent=sub;};
+  const markPage=()=>{const i=Math.round(pages.scrollLeft/(pages.clientWidth||1));dots.forEach((d,n)=>d.classList.toggle('on',n===i));return i;};
+  pages.addEventListener('scroll',()=>localStorage.setItem('swiss_panel',markPage()),{passive:true});
+  // ТЕСТ: цитата меняется по нажатию (потом переключим на «раз в день»)
+  let quoteAt=+localStorage.getItem('swiss_quote_at')||0;
+  function hourQuote(){const q=quotes[quoteAt%quotes.length];fill(quotePage,q[0],q[1]+' · '+(quoteAt%quotes.length+1)+' из '+quotes.length);}
+  quotePage.onclick=()=>{
+    localStorage.setItem('swiss_quote_at',++quoteAt);hourQuote();
+    quotePage.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:350,easing:'ease-out'});
+  };
+  async function request(url,type){
+    const stop=new AbortController(),timer=setTimeout(()=>stop.abort(),9000);
+    try{const reply=await fetch(url,{signal:stop.signal});if(!reply.ok)throw new Error(reply.status);return await reply[type||'json']();}
+    finally{clearTimeout(timer);}
+  }
+  // берёт свежий кеш, иначе пробует источники по очереди
+  async function cached(key,minutes,...sources){
+    let old=null;try{old=JSON.parse(localStorage.getItem(key));}catch(_){}
+    if(old&&Date.now()-old.at<minutes*60000)return old;
+    for(const source of sources){
+      try{const fresh={at:Date.now(),data:await source()};localStorage.setItem(key,JSON.stringify(fresh));return fresh;}
+      catch(e){console.warn(key,e);}
+    }
+    return old;
+  }
+  // запасной прогноз (норвежская метеослужба) в том же виде, что основной
+  async function metNo(){
+    const j=await request('https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=55.64&lon=27.04'),days=new Map();
+    let covered=0;
+    for(const row of j.properties.timeseries){
+      const at=Date.parse(row.time),key=new Date(at).toLocaleDateString('sv-SE'),temp=row.data.instant.details.air_temperature;
+      const day=days.get(key)||{rain:0,max:-99};day.max=Math.max(day.max,temp);
+      const span=row.data.next_1_hours?1:6,part=row.data.next_1_hours||row.data.next_6_hours;
+      if(part&&at>=covered){day.rain+=part.details.precipitation_amount;covered=at+span*3600000;}
+      days.set(key,day);
+    }
+    const list=[...days].slice(0,9);
+    return {current:{temperature_2m:j.properties.timeseries[0].data.instant.details.air_temperature},daily:{time:list.map(d=>d[0]),precipitation_sum:list.map(d=>d[1].rain),precipitation_probability_max:list.map(()=>0),temperature_2m_max:list.map(d=>d[1].max)}};
+  }
+  // лучшие курсы Браслава со страницы myfin.by
+  async function myfin(){
+    const page=new DOMParser().parseFromString(await request('https://myfin.by/currency/braslav','text'),'text/html');
+    const banks=[];
+    for(const row of page.querySelectorAll('tr')){
+      const cells=[...row.cells].map(c=>c.textContent.trim());
+      const n=cells.slice(1,5).map(x=>/^\d\.\d+$/.test(x.replace(',','.'))?+x.replace(',','.'):NaN);
+      if(n.length===4&&n[0]>1.5&&n[0]<6&&n[1]>=n[0]&&n[2]>2&&n[2]<8&&n[3]>=n[2])banks.push(n);
+    }
+    if(!banks.length)throw new Error('нет таблицы');
+    return {usdSell:Math.max(...banks.map(b=>b[0])),usdBuy:Math.min(...banks.map(b=>b[1])),eurSell:Math.max(...banks.map(b=>b[2])),eurBuy:Math.min(...banks.map(b=>b[3]))};
+  }
+  // официальный курс Нацбанка и изменение к прошлому дню
+  async function nbrb(){
+    const before=new Date(Date.now()-86400000).toLocaleDateString('sv-SE');
+    const one=async code=>{
+      const url='https://api.nbrb.by/exrates/rates/'+code+'?parammode=2';
+      const [now,old]=await Promise.all([request(url),request(url+'&ondate='+before)]);
+      return {rate:now.Cur_OfficialRate,change:now.Cur_OfficialRate-old.Cur_OfficialRate};
+    };
+    const [usd,eur]=await Promise.all([one('USD'),one('EUR')]);return {usd,eur};
+  }
+  const money=v=>v.toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:3});
+  const move=v=>Math.abs(v)<.00005?'':(v<0?' ▼':' ▲')+Math.abs(v).toLocaleString('ru-RU',{maximumFractionDigits:4});
+  async function loadMoney(){
+    const [bank,state]=await Promise.all([cached('swiss_myfin',15,myfin),cached('swiss_nbrb',60,nbrb)]);
+    const official=state&&'НБ РБ: $ '+money(state.data.usd.rate)+move(state.data.usd.change)+' · € '+money(state.data.eur.rate)+move(state.data.eur.change);
+    if(bank){const d=bank.data;fill(moneyPage,'$ '+money(d.usdSell)+' / '+money(d.usdBuy)+'  ·  € '+money(d.eurSell)+' / '+money(d.eurBuy),'Сдать / купить · Браслав, myfin.by, '+clock(bank.at)+(official?'\n'+official:''));}
+    else if(official)fill(moneyPage,official,'myfin.by сейчас недоступен, это официальный курс');
+    else fill(moneyPage,'Курсы получить не удалось','Проверьте интернет');
+  }
+  const clock=at=>new Date(at).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
+  function washAdvice(d){
+    const day=i=>i===0?'сегодня':i===1?'завтра':new Date(d.time[i]+'T12:00').toLocaleDateString('ru-RU',{weekday:'short',day:'numeric'});
+    const wet=d.time.map((_,i)=>d.precipitation_sum[i]>=.5||d.precipitation_probability_max[i]>=60);
+    const rain=wet.indexOf(true),next=rain<0?'Осадков на 10 дней не видно':'Осадки: '+day(rain);
+    const month=new Date().getMonth(),frost=Math.max(...d.temperature_2m_max.slice(0,3))<1;
+    if(month===11||month<2||frost)return ['Машину пока не мойте: '+(frost?'мороз':'зима, слякоть и реагенты'),next];
+    const dry=i=>{let n=0;while(i+n<wet.length&&!wet[i+n])n++;return n;};
+    const best=wet.findIndex((_,i)=>dry(i)>=3);
+    if(best<0)return ['С мойкой лучше подождать: сухих дней подряд мало',next];
+    return ['Мойте '+day(best)+': впереди сухих дней — '+dry(best),next];
+  }
+  async function loadWeather(){
+    const r=await cached('swiss_weather',30,()=>request('https://api.open-meteo.com/v1/forecast?latitude=55.64&longitude=27.04&current=temperature_2m&daily=precipitation_sum,precipitation_probability_max,temperature_2m_max&forecast_days=10&timezone=auto'),metNo);
+    if(!r){fill(weatherPage,'Браслав: погоду получить не удалось','Проверьте интернет');return;}
+    const [advice,next]=washAdvice(r.data.daily);
+    fill(weatherPage,advice,'Браслав '+Math.round(r.data.current.temperature_2m)+'° · '+next+' · '+clock(r.at));
+  }
+  async function loadCoin(){
+    const r=await cached('swiss_btc',5,
+      ()=>request('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd&include_24hr_change=true'),
+      async()=>{const t=await request('https://api.binance.com/api/v3/ticker/24hr?symbol=BTCUSDT');return {bitcoin:{usd:+t.lastPrice,usd_24h_change:+t.priceChangePercent}};});
+    if(!r?.data?.bitcoin){fill(coinPage,'Биткоин: цену получить не удалось','Попробую позже');return;}
+    const c=r.data.bitcoin,change=c.usd_24h_change||0;
+    fill(coinPage,'Биткоин: $'+Math.round(c.usd).toLocaleString('ru-RU'),(change<0?'▼ ':'▲ ')+Math.abs(change).toFixed(1)+'% за сутки · '+clock(r.at));
+  }
+  function refresh(){hourQuote();loadWeather();loadCoin();loadMoney();}
+  addEventListener('online',refresh);
+  refresh();setInterval(refresh,300000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
+  requestAnimationFrame(()=>{pages.scrollLeft=(+localStorage.getItem('swiss_panel')||0)*pages.clientWidth;markPage();});
   load();wireCompareButtons();render();lucide.createIcons();
 });
 </script>
