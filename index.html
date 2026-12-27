@@ -368,6 +368,23 @@ body.typing #quote,body.writing-full #quote{visibility:hidden}
 #quote .dots{padding-left:20px}
 #quote small{white-space:pre-line}
 </style>
+<style>
+/* свечи слева от цены; пустой список и панель компактнее, чтобы экран не прокручивался */
+#quote .page:nth-child(3){display:grid;grid-template-columns:40px 1fr;column-gap:10px;align-content:end;align-items:center}
+#quote .page:nth-child(3) .candles{grid-column:1;grid-row:1/3;display:block;height:54px}
+#quote .page:nth-child(3) p,#quote .page:nth-child(3) small{grid-column:2}
+#quote{padding-top:8px}
+.empty{padding:min(3.5vh,32px) 24px}
+.empty::before{width:30px;height:30px;margin-bottom:8px}
+</style>
+<style>
+#listsContainer{position:relative}
+.trash-mode #quote{display:none}
+/* начало свайпа: карточка выглядит так же, как в покое, без резкой смены цвета */
+.item.item[data-dir]{transition:none}
+.item.item[data-dir] .item-content{background:linear-gradient(135deg,rgba(255,255,255,.26),rgba(255,255,255,.05));box-shadow:inset 0 0 0 1px var(--line),var(--edge)}
+[data-theme="dark"] .item.item[data-dir] .item-content{background:linear-gradient(135deg,rgba(255,255,255,.055),rgba(255,255,255,.008))}
+</style>
 </head>
 <body data-theme="light">
 <header class="top"><h1>28</h1><button id="themeBtn" class="icon-btn" title="Сменить тему" aria-label="Сменить тему"><i data-lucide="moon"></i></button></header>
@@ -486,6 +503,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function renderTabs(){
     const oldScroll=$('listsContainer').scrollLeft;
+    const was=$('listsContainer').querySelector('.list-tab.active');
+    const prev=was&&{key:was.dataset.key,left:was.offsetLeft,width:was.offsetWidth};
     $('listsContainer').innerHTML='';
     listNames.forEach(name=>{
       const tab=document.createElement('button');
@@ -573,7 +592,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if(suppressClick){suppressClick=false;return;}
         if(tab.classList.contains('delete-mode')){hideDeleteMode();return;}
         if(insertInProgress)return;
-        if(currentListName!==name){currentListName=name;save();render();}
+        if(currentListName!==name)switchTo(name);
       });
       tab.addEventListener('dblclick',async e=>{
         e.preventDefault();const next=await askPrompt('Переименовать список',name);
@@ -591,10 +610,42 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     const tab=document.createElement('button');tab.className='list-tab trash'+(isTrash()?' active':'');
     tab.innerHTML=`<i data-lucide="trash-2"></i><span>Корзина</span><span class="badge">${trash.length}</span>`;
-    tab.addEventListener('click',()=>{if(insertInProgress)return;currentListName='trash';save();render();});
+    tab.addEventListener('click',()=>{switchTo('trash');});
     $('listsContainer').appendChild(tab);
     lucide.createIcons();
     showActiveTab(oldScroll);
+    moveBubble(prev);
+  }
+  function moveBubble(prev){
+    const box=$('listsContainer');
+    box.querySelectorAll('.list-tab').forEach(t=>t.dataset.key=t.classList.contains('trash')?'/trash':t.querySelector('span').textContent);
+    const tab=box.querySelector('.list-tab.active');
+    if(!tab||!prev||prev.key===tab.dataset.key||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    const look=getComputedStyle(tab),bubble=document.createElement('span');
+    bubble.style.cssText=`position:absolute;top:${tab.offsetTop}px;height:${tab.offsetHeight}px;border-radius:99px;pointer-events:none;background:${look.background};box-shadow:inset 0 1px 2px rgba(255,255,255,.6)`;
+    const to={left:tab.offsetLeft,width:tab.offsetWidth};
+    bubble.style.left=to.left+'px';bubble.style.width=to.width+'px';
+    box.prepend(bubble);
+    tab.style.background='transparent';tab.style.boxShadow='none';
+    // в пути капля вытягивается, на месте чуть пружинит
+    const shift=to.left-prev.left,left=Math.min(prev.left,to.left),right=Math.max(prev.left+prev.width,to.left+to.width),pull=Math.abs(shift)*.2;
+    bubble.animate([
+      {left:prev.left+'px',width:prev.width+'px',transform:'scale(1)'},
+      {left:left+pull+'px',width:right-left-pull*2+'px',transform:'scale(1.02,.86)',offset:.45},
+      {left:to.left+'px',width:to.width+'px',transform:'scale(1)'}],{duration:320,easing:'cubic-bezier(.3,1.25,.45,1)'}).onfinish=()=>{bubble.remove();tab.style.background='';tab.style.boxShadow='';};
+  }
+  // переключение списков как в Telegram: старый уезжает, новый приезжает
+  function switchTo(name){
+    if(insertInProgress||name===currentListName)return;
+    const at=n=>n==='trash'?listNames.length:listNames.indexOf(n),dir=at(name)>at(currentListName)?1:-1;
+    const box=listEl.getBoundingClientRect(),ghost=listEl.cloneNode(true);
+    currentListName=name;save();render();
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    ghost.style.cssText=`position:fixed;left:${box.left}px;top:${box.top}px;width:${box.width}px;margin:0;pointer-events:none;z-index:3`;
+    document.body.appendChild(ghost);
+    const timing={duration:280,easing:'cubic-bezier(.25,.8,.25,1)'};
+    ghost.animate([{transform:'none'},{transform:`translateX(${-dir*innerWidth}px)`}],{...timing,fill:'forwards'}).onfinish=()=>ghost.remove();
+    listEl.animate([{transform:`translateX(${dir*innerWidth}px)`},{transform:'none'}],timing);
   }
   function showActiveTab(oldScroll){
     const box=$('listsContainer');box.scrollLeft=oldScroll;
@@ -1256,7 +1307,7 @@ document.addEventListener('DOMContentLoaded', () => {
     ["Деньги всегда текут туда, где есть возможности.","Баффет, письмо акционерам, 2010"],
     ["Не нужно быть экспертом по каждой компании.","Баффет, письмо акционерам, 1996"]];
   const panel=document.createElement('section');panel.id='quote';
-  panel.innerHTML='<div class="pages"><div class="page"><p></p><small></small></div><div class="page"><p>Браслав: загружаю погоду…</p><small></small></div><div class="page"><p>Биткоин: загружаю цену…</p><small></small></div><div class="page"><p>Курсы: загружаю…</p><small></small></div></div><div class="dots"><i></i><i></i><i></i><i></i></div>';
+  panel.innerHTML='<div class="pages"><div class="page"><p></p><small></small></div><div class="page"><p>Браслав: загружаю погоду…</p><small></small></div><div class="page"><p>Bitcoin: загружаю цену…</p><small></small></div><div class="page"><p>Курсы: загружаю…</p><small></small></div></div><div class="dots"><i></i><i></i><i></i><i></i></div>';
   listEl.after(panel);
   const pages=panel.querySelector('.pages'),[quotePage,weatherPage,coinPage,moneyPage]=pages.children,dots=panel.querySelectorAll('.dots i');
   const fill=(page,main,sub)=>{page.children[0].textContent=main;page.children[1].textContent=sub;};
@@ -1347,13 +1398,38 @@ document.addEventListener('DOMContentLoaded', () => {
     const [advice,next]=washAdvice(r.data.daily);
     fill(weatherPage,advice,'Браслав '+Math.round(r.data.current.temperature_2m)+'° · '+next+' · '+clock(r.at));
   }
+  // две дневные свечи BTC/USD (сутки закрываются в 00:00 UTC, как в TradingView)
+  const chart=document.createElement('a');
+  chart.className='candles';chart.href='https://www.tradingview.com/chart/?symbol=INDEX%3ABTCUSD';chart.target='_blank';chart.rel='noopener';chart.setAttribute('aria-label','Открыть график в TradingView');
+  coinPage.appendChild(chart);
+  async function days(){
+    try{
+      const rows=await request('https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=86400');
+      return {from:'Coinbase',list:rows.slice(0,2).reverse().map(r=>({t:r[0]*1000,l:r[1],h:r[2],o:r[3],c:r[4]}))};
+    }catch(_){
+      const rows=await request('https://api.binance.com/api/v3/klines?symbol=BTCUSDT&interval=1d&limit=2');
+      return {from:'Binance',list:rows.map(r=>({t:r[0],o:+r[1],h:+r[2],l:+r[3],c:+r[4]}))};
+    }
+  }
+  const usd=v=>'$'+Math.round(v).toLocaleString('ru-RU');
   async function loadCoin(){
-    const r=await cached('swiss_btc',5,
-      ()=>request('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd&include_24hr_change=true'),
-      async()=>{const t=await request('https://api.binance.com/api/v3/ticker/24hr?symbol=BTCUSDT');return {bitcoin:{usd:+t.lastPrice,usd_24h_change:+t.priceChangePercent}};});
-    if(!r?.data?.bitcoin){fill(coinPage,'Биткоин: цену получить не удалось','Попробую позже');return;}
-    const c=r.data.bitcoin,change=c.usd_24h_change||0;
-    fill(coinPage,'Биткоин: $'+Math.round(c.usd).toLocaleString('ru-RU'),(change<0?'▼ ':'▲ ')+Math.abs(change).toFixed(1)+'% за сутки · '+clock(r.at));
+    const r=await cached('swiss_candles',2,days),list=r?.data?.list;
+    // свечи должны быть именно вчерашней и сегодняшней
+    if(!list||list.length<2||new Date(list[1].t).toISOString().slice(0,10)!==new Date().toISOString().slice(0,10)){
+      chart.innerHTML='';fill(coinPage,'Bitcoin: данные получить не удалось','Попробую позже');return;
+    }
+    const [y,t]=list,top=Math.max(y.h,t.h),low=Math.min(y.l,t.l),at=v=>3+(top-v)/(top-low||1)*48;
+    chart.innerHTML='<svg viewBox="0 0 40 54" width="40" height="54">'+list.map((d,i)=>{
+      const x=10+i*20,color=d.c>=d.o?'#089981':'#f23645';
+      return `<line x1="${x}" x2="${x}" y1="${at(d.h)}" y2="${at(d.l)}" stroke="${color}" stroke-width="1.5"/><rect x="${x-6}" width="12" y="${at(Math.max(d.o,d.c))}" height="${Math.max(1.5,Math.abs(at(d.o)-at(d.c)))}" rx="1" fill="${color}"/>`;
+    }).join('')+'</svg>';
+    // поглощение: тело сегодняшней свечи перекрывает тело вчерашней другого цвета
+    const slack=y.c*.0005,red=y.c<y.o,green=y.c>y.o;
+    let verdict='Вчера свеча без тела, поглощения нет';
+    if(red)verdict=t.o<=y.c+slack&&t.c>y.o?'Пока бычье поглощение':'Бычьего нет: нужно выше '+usd(y.o);
+    if(green)verdict=t.o>=y.c-slack&&t.c<y.o?'Пока медвежье поглощение':'Медвежьего нет: нужно ниже '+usd(y.o);
+    const left=Math.max(0,86400000-(Date.now()-t.t)),change=(t.c/y.c-1)*100;
+    fill(coinPage,'Bitcoin: '+usd(t.c)+' '+(change<0?'▼':'▲')+Math.abs(change).toFixed(1)+'%',verdict+'\nДо закрытия '+Math.floor(left/3600000)+' ч '+Math.floor(left/60000)%60+' мин · '+r.data.from+', '+clock(r.at));
   }
   function refresh(){hourQuote();loadWeather();loadCoin();loadMoney();}
   addEventListener('online',refresh);
