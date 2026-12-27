@@ -385,6 +385,14 @@ body.typing #quote,body.writing-full #quote{visibility:hidden}
 .item.item[data-dir] .item-content{background:linear-gradient(135deg,rgba(255,255,255,.26),rgba(255,255,255,.05));box-shadow:inset 0 0 0 1px var(--line),var(--edge)}
 [data-theme="dark"] .item.item[data-dir] .item-content{background:linear-gradient(135deg,rgba(255,255,255,.055),rgba(255,255,255,.008))}
 </style>
+<style>
+html{scroll-behavior:auto}
+#quote .page:nth-child(3),#quote .page:nth-child(4){display:grid;grid-template-columns:48px 1fr;column-gap:10px;align-content:end;align-items:center}
+#quote .page .candles,#quote .page .spark{grid-column:1;grid-row:1/3;display:block;height:54px}
+#quote .page:nth-child(4) p,#quote .page:nth-child(4) small{grid-column:2}
+#quote .page:nth-child(4) small{font-size:10px}
+#quote .page:nth-child(5){cursor:pointer}
+</style>
 </head>
 <body data-theme="light">
 <header class="top"><h1>28</h1><button id="themeBtn" class="icon-btn" title="Сменить тему" aria-label="Сменить тему"><i data-lucide="moon"></i></button></header>
@@ -1255,7 +1263,14 @@ document.addEventListener('DOMContentLoaded', () => {
   up.id='toTopBtn';up.type='button';up.setAttribute('aria-label','Наверх');
   up.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
   document.body.appendChild(up);
-  up.onclick=()=>scrollTo({top:0,behavior:'smooth'});
+  up.onclick=()=>{
+    const from=scrollY,start=performance.now();
+    (function step(now){
+      const k=Math.min(1,Math.max(0,(now-start)/160));
+      scrollTo(0,from*Math.pow(1-k,3));
+      if(k<1)requestAnimationFrame(step);
+    })(start);
+  };
   addEventListener('scroll',()=>up.classList.toggle('show',scrollY>innerHeight*.8),{passive:true});
   // нижняя панель: цитата, погода с советом о мойке, биткоин
   const quotes=[["Сознание — либо иллюзия, либо есть повсюду, в разной степени.","Маск, пост в X, 2026"],
@@ -1307,9 +1322,9 @@ document.addEventListener('DOMContentLoaded', () => {
     ["Деньги всегда текут туда, где есть возможности.","Баффет, письмо акционерам, 2010"],
     ["Не нужно быть экспертом по каждой компании.","Баффет, письмо акционерам, 1996"]];
   const panel=document.createElement('section');panel.id='quote';
-  panel.innerHTML='<div class="pages"><div class="page"><p></p><small></small></div><div class="page"><p>Браслав: загружаю погоду…</p><small></small></div><div class="page"><p>Bitcoin: загружаю цену…</p><small></small></div><div class="page"><p>Курсы: загружаю…</p><small></small></div></div><div class="dots"><i></i><i></i><i></i><i></i></div>';
+  panel.innerHTML='<div class="pages"><div class="page"><p></p><small></small></div><div class="page"><p>Браслав: загружаю погоду…</p><small></small></div><div class="page"><p>Bitcoin: загружаю цену…</p><small></small></div><div class="page"><p>Курсы: загружаю…</p><small></small></div><div class="page"><p>Новости: загружаю…</p><small></small></div></div><div class="dots"><i></i><i></i><i></i><i></i><i></i></div>';
   listEl.after(panel);
-  const pages=panel.querySelector('.pages'),[quotePage,weatherPage,coinPage,moneyPage]=pages.children,dots=panel.querySelectorAll('.dots i');
+  const pages=panel.querySelector('.pages'),[quotePage,weatherPage,coinPage,moneyPage,newsPage]=pages.children,dots=panel.querySelectorAll('.dots i');
   const fill=(page,main,sub)=>{page.children[0].textContent=main;page.children[1].textContent=sub;};
   const markPage=()=>{const i=Math.round(pages.scrollLeft/(pages.clientWidth||1));dots.forEach((d,n)=>d.classList.toggle('on',n===i));return i;};
   pages.addEventListener('scroll',()=>localStorage.setItem('swiss_panel',markPage()),{passive:true});
@@ -1349,37 +1364,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const list=[...days].slice(0,9);
     return {current:{temperature_2m:j.properties.timeseries[0].data.instant.details.air_temperature},daily:{time:list.map(d=>d[0]),precipitation_sum:list.map(d=>d[1].rain),precipitation_probability_max:list.map(()=>0),temperature_2m_max:list.map(d=>d[1].max)}};
   }
-  // лучшие курсы Браслава со страницы myfin.by
-  async function myfin(){
-    const page=new DOMParser().parseFromString(await request('https://myfin.by/currency/braslav','text'),'text/html');
-    const banks=[];
-    for(const row of page.querySelectorAll('tr')){
-      const cells=[...row.cells].map(c=>c.textContent.trim());
-      const n=cells.slice(1,5).map(x=>/^\d\.\d+$/.test(x.replace(',','.'))?+x.replace(',','.'):NaN);
-      if(n.length===4&&n[0]>1.5&&n[0]<6&&n[1]>=n[0]&&n[2]>2&&n[2]<8&&n[3]>=n[2])banks.push(n);
-    }
-    if(!banks.length)throw new Error('нет таблицы');
-    return {usdSell:Math.max(...banks.map(b=>b[0])),usdBuy:Math.min(...banks.map(b=>b[1])),eurSell:Math.max(...banks.map(b=>b[2])),eurBuy:Math.min(...banks.map(b=>b[3]))};
-  }
-  // официальный курс Нацбанка и изменение к прошлому дню
-  async function nbrb(){
-    const before=new Date(Date.now()-86400000).toLocaleDateString('sv-SE');
-    const one=async code=>{
-      const url='https://api.nbrb.by/exrates/rates/'+code+'?parammode=2';
-      const [now,old]=await Promise.all([request(url),request(url+'&ondate='+before)]);
-      return {rate:now.Cur_OfficialRate,change:now.Cur_OfficialRate-old.Cur_OfficialRate};
-    };
-    const [usd,eur]=await Promise.all([one('USD'),one('EUR')]);return {usd,eur};
-  }
-  const money=v=>v.toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:3});
-  const move=v=>Math.abs(v)<.00005?'':(v<0?' ▼':' ▲')+Math.abs(v).toLocaleString('ru-RU',{maximumFractionDigits:4});
-  async function loadMoney(){
-    const [bank,state]=await Promise.all([cached('swiss_myfin',15,myfin),cached('swiss_nbrb',60,nbrb)]);
-    const official=state&&'НБ РБ: $ '+money(state.data.usd.rate)+move(state.data.usd.change)+' · € '+money(state.data.eur.rate)+move(state.data.eur.change);
-    if(bank){const d=bank.data;fill(moneyPage,'$ '+money(d.usdSell)+' / '+money(d.usdBuy)+'  ·  € '+money(d.eurSell)+' / '+money(d.eurBuy),'Сдать / купить · Браслав, myfin.by, '+clock(bank.at)+(official?'\n'+official:''));}
-    else if(official)fill(moneyPage,official,'myfin.by сейчас недоступен, это официальный курс');
-    else fill(moneyPage,'Курсы получить не удалось','Проверьте интернет');
-  }
   const clock=at=>new Date(at).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
   function washAdvice(d){
     const day=i=>i===0?'сегодня':i===1?'завтра':new Date(d.time[i]+'T12:00').toLocaleDateString('ru-RU',{weekday:'short',day:'numeric'});
@@ -1400,28 +1384,30 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   // две дневные свечи BTC/USD (сутки закрываются в 00:00 UTC, как в TradingView)
   const chart=document.createElement('a');
-  chart.className='candles';chart.href='https://www.tradingview.com/chart/?symbol=INDEX%3ABTCUSD';chart.target='_blank';chart.rel='noopener';chart.setAttribute('aria-label','Открыть график в TradingView');
+  chart.className='candles';chart.href='https://www.tradingview.com/chart/?symbol=CRYPTO%3ABTCUSD';chart.target='_blank';chart.rel='noopener';chart.setAttribute('aria-label','Открыть график в TradingView');
   coinPage.appendChild(chart);
   async function days(){
     try{
       const rows=await request('https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=86400');
-      return {from:'Coinbase',list:rows.slice(0,2).reverse().map(r=>({t:r[0]*1000,l:r[1],h:r[2],o:r[3],c:r[4]}))};
+      return {from:'Coinbase',list:rows.slice(0,4).reverse().map(r=>({t:r[0]*1000,l:r[1],h:r[2],o:r[3],c:r[4]}))};
     }catch(_){
-      const rows=await request('https://api.binance.com/api/v3/klines?symbol=BTCUSDT&interval=1d&limit=2');
+      const rows=await request('https://api.binance.com/api/v3/klines?symbol=BTCUSDT&interval=1d&limit=4');
       return {from:'Binance',list:rows.map(r=>({t:r[0],o:+r[1],h:+r[2],l:+r[3],c:+r[4]}))};
     }
   }
   const usd=v=>'$'+Math.round(v).toLocaleString('ru-RU');
   async function loadCoin(){
-    const r=await cached('swiss_candles',2,days),list=r?.data?.list;
+    const r=await cached('swiss_candles4',2,days),list=r?.data?.list;
     // свечи должны быть именно вчерашней и сегодняшней
-    if(!list||list.length<2||new Date(list[1].t).toISOString().slice(0,10)!==new Date().toISOString().slice(0,10)){
+    if(!list||list.length<4||new Date(list[3].t).toISOString().slice(0,10)!==new Date().toISOString().slice(0,10)){
       chart.innerHTML='';fill(coinPage,'Bitcoin: данные получить не удалось','Попробую позже');return;
     }
-    const [y,t]=list,top=Math.max(y.h,t.h),low=Math.min(y.l,t.l),at=v=>3+(top-v)/(top-low||1)*48;
-    chart.innerHTML='<svg viewBox="0 0 40 54" width="40" height="54">'+list.map((d,i)=>{
-      const x=10+i*20,color=d.c>=d.o?'#089981':'#f23645';
-      return `<line x1="${x}" x2="${x}" y1="${at(d.h)}" y2="${at(d.l)}" stroke="${color}" stroke-width="1.5"/><rect x="${x-6}" width="12" y="${at(Math.max(d.o,d.c))}" height="${Math.max(1.5,Math.abs(at(d.o)-at(d.c)))}" rx="1" fill="${color}"/>`;
+    const y=list[2],t=list[3],shown=list.slice(1),top=Math.max(...shown.map(d=>d.h)),low=Math.min(...shown.map(d=>d.l)),at=v=>3+(top-v)/(top-low||1)*48;
+    chart.innerHTML='<svg viewBox="0 0 48 54" width="48" height="54">'+shown.map((d,i)=>{
+      const prev=list[i],x=8+i*16,edge=prev.c*.0005;
+      const bull=prev.c<prev.o&&d.o<=prev.c+edge&&d.c>prev.o,bear=prev.c>prev.o&&d.o>=prev.c-edge&&d.c<prev.o;
+      const color=bull?'#089981':bear?'#e0475a':'var(--muted)',body=at(Math.max(d.o,d.c)),end=Math.max(body+2,at(Math.min(d.o,d.c)));
+      return `<path d="M${x} ${at(d.h)}V${body}M${x} ${end}V${at(d.l)}" style="stroke:${color}" stroke-width="1.4" fill="none"/><rect x="${x-5}" y="${body}" width="10" height="${end-body}" rx="1.5" style="stroke:${color};fill:${bull||bear?color:'none'}" stroke-width="1.4"/>`;
     }).join('')+'</svg>';
     // поглощение: тело сегодняшней свечи перекрывает тело вчерашней другого цвета
     const slack=y.c*.0005,red=y.c<y.o,green=y.c>y.o;
@@ -1431,7 +1417,43 @@ document.addEventListener('DOMContentLoaded', () => {
     const left=Math.max(0,86400000-(Date.now()-t.t)),change=(t.c/y.c-1)*100;
     fill(coinPage,'Bitcoin: '+usd(t.c)+' '+(change<0?'▼':'▲')+Math.abs(change).toFixed(1)+'%',verdict+'\nДо закрытия '+Math.floor(left/3600000)+' ч '+Math.floor(left/60000)%60+' мин · '+r.data.from+', '+clock(r.at));
   }
-  function refresh(){hourQuote();loadWeather();loadCoin();loadMoney();}
+  // data.json каждый час обновляет GitHub (файл .github/workflows/data.yml)
+  const owner=location.hostname.split('.')[0],repo=location.pathname.split('/')[1]||'';
+  const shared=()=>cached('swiss_data',10,()=>request('https://raw.githubusercontent.com/'+owner+'/'+repo+'/main/data.json?t='+Math.floor(Date.now()/600000)));
+  async function weekRates(){
+    const day=ago=>new Date(Date.now()-ago*86400000).toLocaleDateString('sv-SE');
+    const get=id=>request('https://api.nbrb.by/exrates/rates/dynamics/'+id+'?startdate='+day(7)+'&enddate='+day(0));
+    const [usdRows,eurRows]=await Promise.all([get(431),get(451)]);
+    return {usd:usdRows.map(r=>r.Cur_OfficialRate),eur:eurRows.map(r=>r.Cur_OfficialRate)};
+  }
+  const money=v=>v.toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:3});
+  const move=v=>(v<-.00005?'▼':v>.00005?'▲':'=')+money(Math.abs(v));
+  const graph=document.createElement('span');graph.className='spark';moneyPage.appendChild(graph);
+  async function loadMoney(){
+    const [bank,week]=await Promise.all([shared(),cached('swiss_week',60,weekRates)]);
+    const banks=Object.entries(bank?.data?.banks||{}).slice(0,2),lines=[];
+    let weekText='';
+    if(week?.data.usd.length){
+      const {usd,eur}=week.data;
+      weekText='Неделя, НБ РБ: $ '+money(usd.at(-1))+' '+move(usd.at(-1)-usd[0])+' · € '+money(eur.at(-1))+' '+move(eur.at(-1)-eur[0]);
+      graph.innerHTML='<svg viewBox="0 0 48 54" width="48" height="54" fill="none" stroke-width="1.6" stroke-linejoin="round">'+[[usd,'$',2],[eur,'€',29]].map(([v,sign,y])=>{
+        const low=Math.min(...v),span=Math.max(...v)-low||1;
+        return `<text x="0" y="${y+15}" style="fill:var(--muted)" font-size="10">${sign}</text><polyline style="stroke:var(--muted)" points="${v.map((x,i)=>(10+i*36/(v.length-1||1))+','+(y+20-(x-low)/span*18)).join(' ')}"/>`;
+      }).join('')+'</svg>';
+    }
+    for(const [name,n] of banks)lines.push((name==='Белагропромбанк'?'Агропром':name)+': $ '+money(n[0])+'/'+money(n[1])+' · € '+money(n[2])+'/'+money(n[3]));
+    if(lines.length)fill(moneyPage,'Банк покупает / продаёт',lines.join('\n')+'\n'+weekText+'\nmyfin.by, '+clock(bank.data.at));
+    else if(weekText)fill(moneyPage,'Курсы банков ещё не настроены',weekText);
+    else fill(moneyPage,'Курсы получить не удалось','Проверьте интернет');
+  }
+  async function loadNews(){
+    const r=await shared(),news=r?.data?.news;
+    if(!news?.length){fill(newsPage,'Новости появятся после настройки data.yml','');newsPage.onclick=null;return;}
+    const item=news[Math.floor(Date.now()/3600000)%news.length];
+    fill(newsPage,item.title,'N+1 · нажмите, чтобы прочитать');
+    newsPage.onclick=()=>{if(/^https:\/\/nplus1\.ru\//.test(item.link))window.open(item.link,'_blank','noopener');};
+  }
+  function refresh(){hourQuote();loadWeather();loadCoin();loadMoney();loadNews();}
   addEventListener('online',refresh);
   refresh();setInterval(refresh,300000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
