@@ -1,0 +1,60 @@
+name: data
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 - <<'PY'
+          import json, re, html, time, urllib.request
+          import xml.etree.ElementTree as ET
+          def get(url):
+              req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
+              return urllib.request.urlopen(req, timeout=30).read()
+          try:
+              data = json.load(open('data.json', encoding='utf-8'))
+          except Exception:
+              data = {}
+          before = json.dumps([data.get('banks'), data.get('news')])
+          try:
+              page = get('https://myfin.by/currency/braslav').decode('utf-8')
+              names = {'belarusbank': 'Беларусбанк', 'belagroprombank': 'Белагропромбанк'}
+              banks = {}
+              for row in re.findall(r'<tr.*?</tr>', page, re.S):
+                  m = re.search(r'/bank/([a-z0-9_-]+)/department/[^"\']*braslav', row)
+                  if not m:
+                      continue
+                  text = re.sub(r'<[^>]+>', ' ', row)
+                  nums = re.findall(r'(?<![\d.])\d\.\d{2,4}(?![\d.])', text)
+                  if len(nums) >= 4:
+                      name = names.get(m[1], m[1])
+                      banks[name] = [float(n) for n in nums[:4]]
+              if banks:
+                  data['banks'] = banks
+              else:
+                  print('myfin: table not found')
+          except Exception as e:
+              print('myfin:', e)
+          try:
+              root = ET.fromstring(get('https://nplus1.ru/rss'))
+              news = [{'title': html.unescape(i.findtext('title')).replace('\xa0', ' '),
+                       'link': i.findtext('link')} for i in root.iter('item')][:8]
+              if news:
+                  data['news'] = news
+          except Exception as e:
+              print('news:', e)
+          if json.dumps([data.get('banks'), data.get('news')]) != before:
+              data['at'] = int(time.time() * 1000)
+              json.dump(data, open('data.json', 'w', encoding='utf-8'), ensure_ascii=False)
+          PY
+      - run: |
+          git config user.name data
+          git config user.email data@users.noreply.github.com
+          git add data.json 2>/dev/null || exit 0
+          git diff --cached --quiet || (git commit -m data && git push)
