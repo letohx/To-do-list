@@ -297,6 +297,54 @@ body.typing .input-group.full #floatingBtn{bottom:auto;right:70px;top:calc(15px 
 #appDialog .dialog-card{max-height:100%}
 </style>
 <style>#itemInput::placeholder{font-size:13.5px;font-weight:400;color:var(--muted);opacity:.6}</style>
+<style>
+/* списки: плотнее и на всю ширину, уходят под стеклянный плюс */
+#listsPanel{position:relative;padding:0;overflow:hidden}
+#listsContainer{gap:2px;padding:6px 58px 6px 6px}
+.list-tab{padding:9px 12px}
+#addListBtn{position:absolute;right:6px;top:50%;translate:0 -50%;z-index:3;background:linear-gradient(145deg,rgba(255,255,255,.45),rgba(255,255,255,.14));border:1px solid var(--line);-webkit-backdrop-filter:blur(9px) saturate(180%);backdrop-filter:blur(9px) saturate(180%)}
+[data-theme="dark"] #addListBtn{background:linear-gradient(145deg,rgba(255,255,255,.14),rgba(255,255,255,.04))}
+/* плюс в поле ввода тоже стеклянный */
+body.typing .input-group #floatingBtn{background:linear-gradient(145deg,rgba(255,255,255,.55),rgba(90,200,170,.28));color:#0d6357;border:1px solid rgba(13,124,112,.28);box-shadow:inset 0 2px 3px rgba(255,255,255,.9),0 4px 12px rgba(13,124,112,.16)}
+[data-theme="dark"] body.typing .input-group #floatingBtn,[data-theme="dark"] .typing .input-group #floatingBtn{background:linear-gradient(145deg,rgba(255,255,255,.16),rgba(34,185,127,.2));color:#a5ead6;border-color:rgba(255,255,255,.22);box-shadow:none}
+/* во весь экран: плюс под кнопкой сворачивания, справа */
+body.typing .input-group.full #floatingBtn{left:auto!important;bottom:auto;right:17px;top:calc(64px + env(safe-area-inset-top))}
+body.typing .input-group.full #itemInput{padding:18px 70px 18px 18px}
+/* пустой список не похож на задачу */
+.empty{background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;color:var(--muted);opacity:.75;font-size:14px;padding:56px 24px}
+.empty::before{content:"";display:block;width:42px;height:42px;margin:0 auto 14px;border:2px dashed currentColor;border-radius:50%;opacity:.45}
+#toTopBtn{position:fixed;right:24px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:9;width:48px;height:48px;padding:12px;border-radius:50%;border:1px solid var(--line);color:var(--text);background:linear-gradient(145deg,rgba(255,255,255,.3),rgba(255,255,255,.08));-webkit-backdrop-filter:blur(8px) saturate(180%);backdrop-filter:blur(8px) saturate(180%);box-shadow:var(--edge);opacity:0;visibility:hidden;transform:translateY(16px) scale(.7);transition:opacity .25s,transform .35s cubic-bezier(.3,1.5,.5,1),visibility .25s}
+#toTopBtn svg{display:block;width:100%;height:100%}
+#toTopBtn.show{opacity:1;visibility:visible;transform:none}
+body.typing #toTopBtn,body.writing-full #toTopBtn{display:none}
+</style>
+<style>.input-group.full{margin:0}</style>
+<style>
+/* плюс у списков: матовее, текст под ним угадывается, но не читается */
+#addListBtn{background:linear-gradient(145deg,rgba(255,255,255,.82),rgba(232,244,241,.68));-webkit-backdrop-filter:blur(8px) saturate(150%);backdrop-filter:blur(8px) saturate(150%)}
+[data-theme="dark"] #addListBtn{background:linear-gradient(145deg,rgba(45,62,59,.84),rgba(24,38,36,.74))}
+/* приглушённый активный список */
+.list-tab.active:not(.trash){background:linear-gradient(135deg,rgba(62,122,112,.92),rgba(88,148,134,.86));color:#fff}
+[data-theme="dark"] .list-tab.active:not(.trash){background:linear-gradient(135deg,rgba(58,120,108,.85),rgba(72,138,120,.72))}
+/* поле ввода растёт и сжимается плавно */
+.input-group:not(.full) #itemInput{transition:min-height .32s cubic-bezier(.3,.8,.3,1),padding .32s cubic-bezier(.3,.8,.3,1),border-color .2s,box-shadow .2s}
+</style>
+<style>#listsContainer{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 30px),transparent calc(100% - 3px));mask-image:linear-gradient(90deg,#000 calc(100% - 30px),transparent calc(100% - 3px))}</style>
+<style>
+/* без размытия на самой полосе, иначе плюс не может размыть текст под собой */
+#listsPanel{-webkit-backdrop-filter:none;backdrop-filter:none}
+#addListBtn,[data-theme="dark"] #addListBtn{background:linear-gradient(145deg,rgba(255,255,255,.34),rgba(255,255,255,.06) 50%,rgba(255,255,255,.22));-webkit-backdrop-filter:blur(2.5px) saturate(190%) brightness(1.06);backdrop-filter:blur(2.5px) saturate(190%) brightness(1.06);border:1px solid rgba(255,255,255,.85);box-shadow:inset 0 2px 3px rgba(255,255,255,.95),inset 0 -3px 7px rgba(255,255,255,.45),inset 4px 0 8px -4px rgba(111,224,196,.8),inset -4px 0 8px -4px rgba(169,216,255,.9),0 4px 14px rgba(16,55,48,.18)}
+[data-theme="dark"] #addListBtn{background:linear-gradient(145deg,rgba(255,255,255,.16),rgba(255,255,255,.02) 50%,rgba(255,255,255,.09));border-color:rgba(255,255,255,.3);box-shadow:inset 0 1px 2px rgba(255,255,255,.4),0 4px 14px rgba(0,0,0,.4)}
+/* поле ввода с мягким цветным переливом */
+.input-group #itemInput{background:linear-gradient(120deg,#e9f9f3 0%,#eef6ff 52%,#fdf0ea 100%)}
+[data-theme="dark"] .input-group #itemInput{background:linear-gradient(120deg,#132b26 0%,#152436 52%,#2a1f23 100%)}
+</style>
+<style>
+/* названия списков плотнее */
+#listsContainer{gap:0}
+.list-tab{padding:9px 9px;gap:5px;letter-spacing:-.012em}
+.list-tab .badge{min-width:18px;padding-left:5px;padding-right:5px}
+</style>
 </head>
 <body data-theme="light">
 <header class="top"><h1>28</h1><button id="themeBtn" class="icon-btn" title="Сменить тему" aria-label="Сменить тему"><i data-lucide="moon"></i></button></header>
@@ -435,7 +483,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         const box=$('listsContainer'),edge=box.getBoundingClientRect();
         if(e.clientX<edge.left+30)box.scrollLeft-=10;
-        if(e.clientX>edge.right-30)box.scrollLeft+=10;
+        if(e.clientX>edge.right-80)box.scrollLeft+=10;
         const tabs=[...box.querySelectorAll('.list-tab:not(.trash)')];
         const first=tabs[0],last=tabs[tabs.length-1];
         const pointer=Math.min(Math.max(e.clientX,first.getBoundingClientRect().left+1),last.getBoundingClientRect().right-1);
@@ -529,7 +577,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const box=$('listsContainer');box.scrollLeft=oldScroll;
     const active=box.querySelector('.list-tab.active');if(!active)return;
     const a=active.getBoundingClientRect(),c=box.getBoundingClientRect();
-    const shift=a.left<c.left?a.left-c.left:a.right>c.right?a.right-c.right:0;
+    const shift=a.left<c.left+6?a.left-c.left-6:a.right>c.right-56?a.right-c.right+56:0;
     if(shift)box.scrollBy({left:shift,behavior:'smooth'});
   }
   function renderList(){
@@ -773,6 +821,7 @@ document.addEventListener('DOMContentLoaded', () => {
     hero.appendChild(glow);
     glow.animate([{opacity:0},{opacity:1,offset:.45},{opacity:0}],{duration:760,easing:'ease-in-out',fill:'forwards'}).onfinish=()=>glow.remove();
     flight.onfinish=()=>{hero.style.zIndex='';};
+    pollen(hero);
     // блик начинается ещё на подлёте, не дожидаясь остановки
       const shine=document.createElement('span'),clip=document.createElement('span');
       clip.style.cssText='position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none';
@@ -876,46 +925,86 @@ document.addEventListener('DOMContentLoaded', () => {
     for(let el=next;el;el=el.nextElementSibling)
       li.gaps.push(el.animate([{transform:'translateY(0)'},{transform:`translateY(${-gap}px)`}],{duration:420,delay:80,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards',composite:'add'}));
   }
-  // «щелчок Таноса»: карточка тает слева направо и превращается в прозрачную пыль
-  function dust(li){
+  // та же пыльца, что при удалении, но лёгкая: тянется за карточкой и уходит вверх
+  function pollen(card){
+    const ratio=Math.min(devicePixelRatio||1,2),canvas=document.createElement('canvas');
+    canvas.width=innerWidth*ratio;canvas.height=innerHeight*ratio;
+    canvas.style.cssText=`position:fixed;left:0;top:0;width:${innerWidth}px;height:${innerHeight}px;z-index:40;pointer-events:none`;
+    document.body.appendChild(canvas);
+    const c=canvas.getContext('2d');c.scale(ratio,ratio);
+    const dark=document.documentElement.dataset.theme==='dark';
+    // на светлом фоне нужны насыщенные и чуть более крупные пылинки
+    const tints=dark?['#8ff0d2','#9cc8ff','#f3a9c0','#ffffff','#ffe3a3']:['#0a8a6e','#168f86','#2f76bd','#6a63b5'];
+    const parts=[],start=performance.now();
+    (function frame(now){
+      const t=now-start;
+      if(t<420&&card.isConnected){
+        const r=card.getBoundingClientRect();
+        for(let i=0;i<11;i++){
+          const x=r.left+Math.random()*r.width,side=x<r.left+r.width/2?-1:1;
+          parts.push({x,y:r.bottom-Math.random()*r.height*.3,born:t,life:300+Math.random()*300,rise:30+Math.random()*60,drift:(Math.random()-.5)*34,side,turns:4+Math.random()*4,curl:7+Math.random()*19,size:dark?.6+Math.random()*1:.9+Math.random()*1.3,alpha:dark?.35+Math.random()*.4:.4+Math.random()*.35,color:tints[Math.random()*tints.length|0]});
+        }
+      }
+      c.clearRect(0,0,innerWidth,innerHeight);
+      let alive=t<420;
+      for(const q of parts){
+        const k=(t-q.born)/q.life;if(k<0||k>=1)continue;
+        alive=true;c.globalAlpha=q.alpha*(1-k*k*k)*Math.min(1,k*8);c.fillStyle=q.color;
+        // спираль: радиус завитка растёт по мере подъёма
+        const angle=k*q.turns*q.side,radius=q.curl*k;
+        c.beginPath();
+        c.arc(q.x+q.drift*k+Math.sin(angle)*radius*1.6,q.y-q.rise*(1-(1-k)*(1-k))+(1-Math.cos(angle))*radius*.7,q.size*(1-k*.45),0,6.3);
+        c.fill();
+      }
+      if(alive)requestAnimationFrame(frame);else canvas.remove();
+    })(start);
+  }
+  // «щелчок Таноса»: пункт рассыпается, и ветер уносит пыльцу завихрениями
+  function dust(li,index,all){
+    const share=all?Math.min(1,Math.max(.2,2.5/all.length)):1; // при очистке всей корзины бережём телефон
     const box=li.getBoundingClientRect(),w=Math.round(box.width),h=Math.round(box.height);
     if(!w||!h||box.bottom<0||box.top>innerHeight)return;
-    if(matchMedia('(prefers-reduced-motion: reduce)').matches){li.style.visibility='hidden';return;}
-    const pad=120,ratio=Math.min(devicePixelRatio||1,2);
-    // какие точки заняты буквами
+    if(calm()){li.style.visibility='hidden';return;}
+    const ratio=Math.min(devicePixelRatio||1,2),dark=document.documentElement.dataset.theme==='dark';
     const text=document.createElement('canvas');text.width=w;text.height=h;
     const t2=text.getContext('2d',{willReadFrequently:true});
     t2.font='600 16px Onest, system-ui, sans-serif';t2.textBaseline='middle';
     t2.fillText(li.querySelector('.name')?.textContent||'',20,h/2,w-110);
     const data=t2.getImageData(0,0,w,h).data;
-    const dark=document.documentElement.dataset.theme==='dark';
-    const tints=dark?['#8ff0d2','#9cc8ff','#f3a9c0','#ffffff']:['#4fbfa2','#7fa9e8','#d98ca6','#b4a0d8'];
+    const tints=dark?['#8ff0d2','#9cc8ff','#f3a9c0','#c9b6ff','#ffffff']:['#1f9c7e','#4a86d8','#c9658c','#8069c4','#3f7f86'];
     const ink=getComputedStyle(li.querySelector('.name')||li).color,parts=[];
-    const add=(x,y,color,size,alpha)=>parts.push({x,y:y+pad,color,size,alpha,delay:x/w*380+Math.random()*130,vx:18+Math.random()*75,vy:-(20+Math.random()*85),wave:Math.random()*6.3,swirl:2+Math.random()*7,life:560+Math.random()*520});
-    for(let y=0;y<h;y+=1.4)for(let x=0;x<w;x+=1.4)if(data[((y|0)*w+(x|0))*4+3]>110)add(x,y,ink,.9,.8);
-    for(let i=0;i<Math.min(3200,w*h/7);i++){
+    const add=(x,y,color,size,alpha)=>{
+      const gust=Math.random();
+      parts.push({x:box.left+x,y:box.top+y,color,size,alpha,
+        delay:x/w*330+Math.random()*140,life:850+Math.random()*800,
+        // общий ветер вправо-вверх и собственный разлёт каждой пылинки
+        vx:50+gust*gust*230+(Math.random()-.5)*110,vy:-60-Math.random()*150+(Math.random()-.5)*170,
+        phase:Math.random()*6.3,turns:(Math.random()<.5?-1:1)*(5+Math.random()*6),curl:8+Math.random()*30});
+    };
+    for(let y=0;y<h;y+=1.5)for(let x=0;x<w;x+=1.5)if(data[((y|0)*w+(x|0))*4+3]>110)add(x,y,ink,1.2,.9);
+    for(let i=0;i<Math.min(5500,w*h/4.2)*share;i++){
       const x=Math.random()*w;
-      add(x,Math.random()*h,tints[Math.min(3,Math.floor(x/w*3+Math.random()))],.45+Math.random()*.75,.3+Math.random()*.5);
+      add(x,Math.random()*h,tints[Math.random()*tints.length|0],.7+Math.random()*1.5,.5+Math.random()*.45);
     }
-    const canvas=document.createElement('canvas'),cw=w+110,ch=h+pad*2;
-    canvas.width=cw*ratio;canvas.height=ch*ratio;
-    canvas.style.cssText=`position:fixed;left:${box.left}px;top:${box.top-pad}px;width:${cw}px;height:${ch}px;z-index:40;pointer-events:none`;
+    const canvas=document.createElement('canvas');
+    canvas.width=innerWidth*ratio;canvas.height=innerHeight*ratio;
+    canvas.style.cssText=`position:fixed;left:0;top:0;width:${innerWidth}px;height:${innerHeight}px;z-index:40;pointer-events:none`;
     document.body.appendChild(canvas);
     const c=canvas.getContext('2d');c.scale(ratio,ratio);
-    li.animate([{opacity:1,filter:'blur(0px)',transform:'scale(1)'},{opacity:.6,filter:'blur(3px)',transform:'scale(1.015)',offset:.25},{opacity:0,filter:'blur(14px)',transform:'scale(.94) translateY(-10px)'}],{duration:440,easing:'ease-out',fill:'forwards'});
+    li.animate([{opacity:1,filter:'blur(0px)'},{opacity:.75,filter:'blur(2px)',offset:.3},{opacity:0,filter:'blur(12px)'}],{duration:500,easing:'ease-in',fill:'forwards'});
     const start=performance.now();
     (function frame(now){
       const t=now-start;let alive=false;
-      c.clearRect(0,0,cw,ch);
+      c.clearRect(0,0,innerWidth,innerHeight);
       for(const q of parts){
         const k=(t-q.delay)/q.life;
         if(k<0){alive=true;continue;}
         if(k>=1)continue;
-        // пылинка разгоняется, кружится и изредка мерцает
-        alive=true;const move=k*k*.7+k*.3,twinkle=.75+.25*Math.sin(q.wave+k*18);
-        c.globalAlpha=q.alpha*(1-k*k)*Math.min(1,k*8)*twinkle;c.fillStyle=q.color;
-        const size=q.size*(1-k*.45);
-        c.fillRect(q.x+q.vx*move+Math.cos(q.wave+k*6)*q.swirl*k,q.y+q.vy*move+Math.sin(q.wave+k*7)*q.swirl*k,size,size);
+        alive=true;
+        const move=k*k*.65+k*.35,angle=q.phase+k*q.turns,radius=q.curl*k;
+        c.globalAlpha=q.alpha*(1-k*k)*Math.min(1,k*9);c.fillStyle=q.color;
+        const size=q.size*(1-k*.5);
+        c.fillRect(q.x+q.vx*move+(Math.cos(angle)-Math.cos(q.phase))*radius,q.y+q.vy*move+(Math.sin(angle)-Math.sin(q.phase))*radius,size,size);
       }
       if(alive)requestAnimationFrame(frame);else canvas.remove();
     })(start);
@@ -1067,6 +1156,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
   document.addEventListener('pointerdown',e=>{if(currentDeleteModeTab&&!currentDeleteModeTab.contains(e.target))hideDeleteMode();});
   $('deadlineClear').onclick=()=>{$('deadlineInput').value='';};
+  const up=document.createElement('button');
+  up.id='toTopBtn';up.type='button';up.setAttribute('aria-label','Наверх');
+  up.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
+  document.body.appendChild(up);
+  up.onclick=()=>scrollTo({top:0,behavior:'smooth'});
+  addEventListener('scroll',()=>up.classList.toggle('show',scrollY>innerHeight*.8),{passive:true});
   load();wireCompareButtons();render();lucide.createIcons();
 });
 </script>
