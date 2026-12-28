@@ -14,6 +14,7 @@ jobs:
           python3 - <<'PY'
           import json, re, html, time, urllib.request
           import xml.etree.ElementTree as ET
+          from email.utils import parsedate_to_datetime
           def get(url):
               req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
               return urllib.request.urlopen(req, timeout=30).read()
@@ -41,14 +42,31 @@ jobs:
                   print('myfin: table not found')
           except Exception as e:
               print('myfin:', e)
-          try:
-              root = ET.fromstring(get('https://nplus1.ru/rss'))
-              news = [{'title': html.unescape(i.findtext('title')).replace('\xa0', ' '),
-                       'link': i.findtext('link')} for i in root.iter('item')][:8]
-              if news:
-                  data['news'] = news
-          except Exception as e:
-              print('news:', e)
+          topics = [
+              (2, r'маск|tesla|spacex|starship|starlink|neuralink|xai\b|grok|boring company', ('3DNews', 'https://3dnews.ru/news/rss/')),
+              (1, r'биткоин|bitcoin|btc', ('ForkLog', 'https://forklog.com/feed/')),
+              (1, r'инвест|акци|фрс|ставк|баффет|нефт|золот|рынок|эконом', ('РБК', 'https://rssexport.rbc.ru/rbcnews/news/30/full.rss')),
+              (1, r'беларус|белорус|минск|витебск|рубл', ('Onliner', 'https://money.onliner.by/feed')),
+          ]
+          def clean(s):
+              return re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', s or ''))).strip()
+          news = []
+          for count, words, (source, url) in topics:
+              try:
+                  found = []
+                  for i in ET.fromstring(get(url)).iter('item'):
+                      title = clean(i.findtext('title'))
+                      text = clean(i.findtext('description'))[:400]
+                      age = time.time() - parsedate_to_datetime(i.findtext('pubDate')).timestamp()
+                      if age < 48 * 3600 and re.search(words, (title + ' ' + text).lower()):
+                          found.append((bool(re.search(words, title.lower())), -age, {'title': title, 'link': i.findtext('link'), 'source': source, 'text': text}))
+                  found.sort(key=lambda x: x[:2], reverse=True)
+                  news += [x[2] for x in found[:count]]
+                  print(source, len(found))
+              except Exception as e:
+                  print(source, e)
+          if news:
+              data['news'] = news
           if json.dumps([data.get('banks'), data.get('news')]) != before:
               data['at'] = int(time.time() * 1000)
               json.dump(data, open('data.json', 'w', encoding='utf-8'), ensure_ascii=False)
