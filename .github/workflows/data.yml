@@ -52,7 +52,7 @@ jobs:
                       age = time.time() - parsedate_to_datetime(i.findtext('pubDate')).timestamp()
                       score = len(re.findall(good, title.lower()))
                       if age < 36 * 3600 and score and not re.search(bad, title.lower()):
-                          found.append((score, -age, {'title': title, 'link': i.findtext('link'), 'source': source}))
+                          found.append((score, -age, {'title': title, 'link': i.findtext('link'), 'source': source, 'text': re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', i.findtext('description') or ''))).strip()[:400]}))
               except Exception as e:
                   print(source, e)
           if found:
