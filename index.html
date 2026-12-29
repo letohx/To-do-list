@@ -516,6 +516,7 @@ body.stuck #topFade{opacity:1}
 #voice.cancel p{color:#fff}#voice.cancel output{color:#fff;background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.3)}
 </style>
 <style>#voice b{font-size:16px;font-weight:600;line-height:1.35;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}</style>
+<style>#voice{animation:none;translate:none;scale:none}</style>
 </head>
 <body data-theme="light">
 <div id="topFade"></div>
@@ -1716,6 +1717,8 @@ document.addEventListener('DOMContentLoaded', () => {
         pill.classList.toggle('on',i===picked);
       });
     }
+    // положение пункта, спрятанного точно в центре плюса
+    const inPlus=pill=>`translate(${cx-pill.offsetWidth/2}px,${cy-pill.offsetHeight/2}px) scale(.12)`;
     function open(){
       clearTimeout(timer);
       const r=plus.getBoundingClientRect();cx=r.left+r.width/2;cy=r.top+r.height/2;
@@ -1724,8 +1727,7 @@ document.addEventListener('DOMContentLoaded', () => {
       pills=names.map(name=>{const pill=document.createElement('b');pill.textContent=name;if(name===currentListName)pill.className='now';menu.appendChild(pill);return pill;});
       document.body.appendChild(menu);layout();
       pills.slice(0,SHOW).forEach((pill,i)=>{
-        const a=pill.getBoundingClientRect();
-        pill.animate([{translate:`${cx-a.left-a.width/2}px ${cy-a.top-a.height/2}px`,scale:'.15',opacity:0},{translate:'0 0',scale:'1'}],{duration:380,delay:i*28,easing:'cubic-bezier(.25,1.35,.45,1)',fill:'backwards'});
+        pill.animate([{transform:inPlus(pill),opacity:0},{transform:pill.style.transform,opacity:pill.style.opacity}],{duration:400,delay:i*30,easing:'cubic-bezier(.25,1.25,.45,1)',fill:'backwards'});
       });
       plus.classList.add('arc-open');sparks(cx,cy,12,70);navigator.vibrate?.(14);
       last=performance.now();raf=requestAnimationFrame(spin);
@@ -1770,10 +1772,10 @@ document.addEventListener('DOMContentLoaded', () => {
       pills.forEach((pill,i)=>{
         if(pill.style.opacity==='0')return;
         if(i===chosen)pill.style.visibility='hidden';
-        else if(chosen>=0)pill.animate([{scale:'1',filter:'blur(0px)'},{scale:'.88',filter:'blur(7px)',opacity:0}],{duration:230,easing:'ease-out',fill:'forwards'});
-        else{const a=pill.getBoundingClientRect();pill.animate([{translate:'0 0',scale:'1'},{translate:`${cx-a.left-a.width/2}px ${cy-a.top-a.height/2}px`,scale:'.15',opacity:0}],{duration:340,delay:(pills.length-1-i)%SHOW*22,easing:'cubic-bezier(.55,-.25,.75,.6)',fill:'forwards'});}
+        else if(chosen>=0)pill.animate([{filter:'blur(0px)'},{filter:'blur(7px)',opacity:0}],{duration:240,easing:'ease-out',fill:'forwards'});
+        else pill.animate([{transform:pill.style.transform,opacity:pill.style.opacity},{transform:inPlus(pill),opacity:.2}],{duration:340,delay:(pills.length-1-i)%SHOW*24,easing:'cubic-bezier(.55,-.2,.75,.6)',fill:'forwards'});
       });
-      setTimeout(()=>old.remove(),520);
+      setTimeout(()=>old.remove(),540);
       plus.animate([{scale:'1'},{scale:'.8',offset:.35},{scale:'1.08',offset:.7},{scale:'1'}],{duration:320});
     }
     function flyToTab(copy,from){
@@ -1827,11 +1829,20 @@ document.addEventListener('DOMContentLoaded', () => {
     const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
     let voice=null;
     // ничего не сказано — окно сворачивается обратно в плюс
-    function intoPlus(box){
+    function plusShift(box){
+      box.style.transformOrigin='50% 50%';
       const a=box.getBoundingClientRect(),b=plus.getBoundingClientRect();
+      // плюс во время записи увеличен, но центр у него тот же
+      return `translate(${b.left+b.width/2-a.left-a.width/2}px,${b.top+b.height/2-a.top-a.height/2}px) scale(.08)`;
+    }
+    function fromPlus(box){
+      if(calm())return;
+      box.animate([{transform:plusShift(box),opacity:0},{opacity:1,offset:.35},{transform:'none',opacity:1}],{duration:420,easing:'cubic-bezier(.2,1.05,.35,1)'});
+    }
+    function intoPlus(box){
       box.style.pointerEvents='none';
-      box.animate([{translate:'0 0',scale:'1',opacity:1},{translate:`${b.left+b.width/2-a.left-a.width/2}px ${b.top+b.height/2-a.top-a.height/2}px`,scale:'.08',opacity:.3}],
-        {duration:calm()?1:340,easing:'cubic-bezier(.55,0,.7,.4)',fill:'forwards'}).onfinish=()=>box.remove();
+      box.animate([{transform:'none',opacity:1},{opacity:.9,offset:.7},{transform:plusShift(box),opacity:0}],
+        {duration:calm()?1:360,easing:'cubic-bezier(.55,0,.7,.45)',fill:'forwards'}).onfinish=()=>box.remove();
     }
     // окно перелетает к новой задаче и превращается в неё
     function land(box,name,morph){
@@ -1865,7 +1876,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if(menu)close(-1);
       const box=document.createElement('div');box.id='voice';
       box.innerHTML='<div class="mic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></div><div class="wave">'+Array.from({length:13},(_,i)=>'<i style="animation-delay:-'+(i*137%900)+'ms"></i>').join('')+'</div><p>Идёт распознавание</p><output class="name"></output><small>Отпустите — добавить · влево или вверх — отмена</small>';
-      document.body.appendChild(box);
+      document.body.appendChild(box);fromPlus(box);
       const rec=new Speech(),state={rec,box,text:'',cancel:false,error:''};
       rec.lang='ru-RU';rec.interimResults=true;rec.continuous=true;
       rec.onresult=e=>{
