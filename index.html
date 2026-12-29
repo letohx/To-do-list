@@ -477,6 +477,24 @@ body.stuck #topFade{opacity:1}
 #voice.cancel{background:#b8434d;color:#fff}#voice.cancel small{color:#fff}
 #voice.finishing{opacity:.7}
 </style>
+<style>
+/* длинные задачи в сравнении прокручиваются */
+#insertSortInner{max-height:calc(100% - 16px);overflow-y:auto;box-sizing:border-box;overscroll-behavior:contain}
+#insertSortCard .compare-btn{display:block;height:auto;min-height:64px;max-height:26vh;overflow-y:auto;overflow-wrap:anywhere;touch-action:pan-y;flex:none}
+/* запись голоса */
+#voice{display:grid;grid-template-columns:52px 1fr auto;align-items:center;column-gap:12px}
+#voice .mic{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:#c8505a;color:#fff;animation:pulse 1.1s ease-out infinite}
+#voice .mic svg{width:26px;height:26px}
+#voice .wave{display:flex;align-items:center;justify-content:space-between;height:40px}
+#voice .wave i{width:3px;height:100%;border-radius:3px;background:var(--accent);animation:wave-bar .9s ease-in-out infinite alternate}
+@keyframes wave-bar{from{transform:scaleY(.12)}to{transform:scaleY(.95)}}
+#voice time{font-variant-numeric:tabular-nums;font-weight:700}
+#voice p{grid-column:1/-1;margin:12px 0 2px;text-align:center;font-size:15px;font-weight:700}
+#voice small{grid-column:1/-1;text-align:center}
+#voice.cancel .wave i{background:#fff;animation-play-state:paused}
+#voice.cancel time{color:#fff}
+</style>
+<style>#insertChoices{display:flex;flex-direction:column;gap:10px}#insertSortCard .compare-btn{width:100%;box-sizing:border-box;white-space:normal;max-height:24vh}</style>
 </head>
 <body data-theme="light">
 <div id="topFade"></div>
@@ -1558,16 +1576,16 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     const y=list[2],t=list[3],shown=list.slice(1),top=Math.max(...shown.map(d=>d.h)),low=Math.min(...shown.map(d=>d.l)),at=v=>3+(top-v)/(top-low||1)*48;
     chart.innerHTML='<svg viewBox="0 0 48 54" width="48" height="54">'+shown.map((d,i)=>{
-      const prev=list[i],x=8+i*16,edge=prev.c*.0005;
-      const bull=prev.c<prev.o&&d.o<=prev.c+edge&&d.c>prev.o,bear=prev.c>prev.o&&d.o>=prev.c-edge&&d.c<prev.o;
+      const prev=list[i],x=8+i*16;
+      const bull=prev.c<prev.o&&d.o<prev.c&&d.c>prev.o,bear=prev.c>prev.o&&d.o>prev.c&&d.c<prev.o;
       const color=bull?'#089981':bear?'#e0475a':'var(--muted)',body=at(Math.max(d.o,d.c)),end=Math.max(body+2,at(Math.min(d.o,d.c)));
       return `<path d="M${x} ${at(d.h)}V${body}M${x} ${end}V${at(d.l)}" style="stroke:${color}" stroke-width="1.4" fill="none"/><rect x="${x-5}" y="${body}" width="10" height="${end-body}" rx="1.5" style="stroke:${color};fill:${bull||bear?color:'none'}" stroke-width="1.4"/>`;
     }).join('')+'</svg>';
     // поглощение: тело сегодняшней свечи перекрывает тело вчерашней другого цвета
-    const slack=y.c*.0005,red=y.c<y.o,green=y.c>y.o;
+    const red=y.c<y.o,green=y.c>y.o;
     let verdict='Вчера свеча без тела, поглощения нет';
-    if(red)verdict=t.o<=y.c+slack&&t.c>y.o?'Пока бычье поглощение':'Бычьего нет: нужно выше '+usd(y.o);
-    if(green)verdict=t.o>=y.c-slack&&t.c<y.o?'Пока медвежье поглощение':'Медвежьего нет: нужно ниже '+usd(y.o);
+    if(red)verdict=t.o>=y.c?'Бычьего нет: открытие не ниже закрытия':t.c>y.o?'Пока бычье поглощение':'Бычьего нет: нужно выше '+usd(y.o);
+    if(green)verdict=t.o<=y.c?'Медвежьего нет: открытие не выше закрытия':t.c<y.o?'Пока медвежье поглощение':'Медвежьего нет: нужно ниже '+usd(y.o);
     const left=Math.max(0,86400000-(Date.now()-t.t)),change=(t.c/y.c-1)*100;
     fill(coinPage,'Bitcoin: '+usd(t.c)+' '+(change<0?'▼':'▲')+Math.abs(change).toFixed(1)+'%',verdict+'\nДо закрытия '+Math.floor(left/3600000)+' ч '+Math.floor(left/60000)%60+' мин · '+r.data.from+', '+clock(r.at));
   }
@@ -1710,10 +1728,12 @@ document.addEventListener('DOMContentLoaded', () => {
     function move(e){
       if(e.pointerId!==id)return;
       if(voice){
-        voice.cancel=Math.hypot(sx-e.clientX,sy-e.clientY)>90;
-        voice.box.classList.toggle('cancel',voice.cancel);return;
+        // влево, вверх или к середине экрана — отмена
+        voice.cancel=sx-e.clientX>60||sy-e.clientY>60;
+        voice.box.classList.toggle('cancel',voice.cancel);
+        voice.box.querySelector('p').textContent=voice.cancel?'Отпустите, чтобы отменить':'Идёт запись';
+        return;
       }
-      if(Math.hypot(sx-e.clientX,sy-e.clientY)>10)moved=true;
       if(!menu){
         // свайп вверх или влево открывает дугу сразу, без удержания
         if(sy-e.clientY>14||sx-e.clientX>14)open();else return;
@@ -1729,7 +1749,8 @@ document.addEventListener('DOMContentLoaded', () => {
       pills.forEach((pill,i)=>{
         if(pill.style.opacity==='0')return;
         if(i===chosen)pill.style.visibility='hidden';
-        else pill.animate([{scale:'1',filter:'blur(0px)'},{scale:'.88',filter:'blur(7px)',opacity:0}],{duration:230,easing:'ease-out',fill:'forwards'});
+        else if(chosen>=0)pill.animate([{scale:'1',filter:'blur(0px)'},{scale:'.88',filter:'blur(7px)',opacity:0}],{duration:230,easing:'ease-out',fill:'forwards'});
+        else{const a=pill.getBoundingClientRect();pill.animate([{translate:'0 0',scale:'1'},{translate:`${cx-a.left-a.width/2}px ${cy-a.top-a.height/2}px`,scale:'.15',opacity:0}],{duration:240,easing:'cubic-bezier(.5,0,.8,.5)',fill:'forwards'});}
       });
       setTimeout(()=>old.remove(),400);
       plus.animate([{scale:'1'},{scale:'.8',offset:.35},{scale:'1.08',offset:.7},{scale:'1'}],{duration:320});
@@ -1760,7 +1781,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     function end(e){
       if(e.pointerId!==id)return;
-      clearTimeout(timer);clearTimeout(voiceTimer);id=null;
+      clearTimeout(timer);id=null;
       removeEventListener('pointermove',move);removeEventListener('pointerup',end);removeEventListener('pointercancel',end);
       if(voice){
         if(e.type!=='pointerup')voice.cancel=true;
@@ -1779,13 +1800,14 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     // голосовой ввод: распознавание Google, встроенное в Chrome
     const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
-    let voice=null,voiceTimer,moved=false;
+    let voice=null;
     function record(){
       if(menu)close(-1);
       const box=document.createElement('div');box.id='voice';
-      box.innerHTML='<p>Говорите…</p><small>Отпустите, чтобы добавить · уведите палец, чтобы отменить</small>';
+      box.innerHTML='<div class="mic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></div><div class="wave">'+Array.from({length:21},(_,i)=>'<i style="animation-delay:-'+(i*137%900)+'ms"></i>').join('')+'</div><time>0:00</time><p>Идёт запись</p><small>Отпустите — добавить · влево или вверх — отмена</small>';
       document.body.appendChild(box);
-      const rec=new Speech(),state={rec,box,text:'',cancel:false,error:''};
+      const rec=new Speech(),state={rec,box,text:'',cancel:false,error:''},began=Date.now();
+      state.clock=setInterval(()=>{const t=Math.floor((Date.now()-began)/1000);box.querySelector('time').textContent=Math.floor(t/60)+':'+String(t%60).padStart(2,'0');},250);
       rec.lang='ru-RU';rec.interimResults=true;rec.continuous=true;
       rec.onresult=e=>{
         // Android иногда повторяет уже сказанное, поэтому склеиваем без дублей
@@ -1794,15 +1816,17 @@ document.addEventListener('DOMContentLoaded', () => {
           const part=result[0].transcript.trim();
           if(part.toLowerCase().startsWith(text.toLowerCase()))text=part;else text+=' '+part;
         }
-        state.text=text.trim();box.firstChild.textContent=state.text||'Говорите…';
+        state.text=text.trim();
+        // полоски «вздрагивают», когда голос услышан
+        box.querySelector('.wave').animate([{scale:'1 1'},{scale:'1 1.6'},{scale:'1 1'}],{duration:280});
       };
       rec.onerror=e=>{state.error=e.error;};
       rec.onend=async()=>{
         if(id!==null&&!state.error){try{rec.start();return;}catch(_){}}
-        voice=null;plus.classList.remove('recording');
+        voice=null;plus.classList.remove('recording');clearInterval(state.clock);
         const text=state.text;
         if(state.error&&state.error!=='aborted'&&!text){
-          box.firstChild.textContent=state.error==='not-allowed'?'Разрешите доступ к микрофону и попробуйте снова':'Не получилось распознать. Проверьте интернет';
+          box.querySelector('p').textContent=state.error==='not-allowed'?'Разрешите доступ к микрофону и попробуйте снова':'Не получилось распознать. Проверьте интернет';
           setTimeout(()=>box.remove(),2200);return;
         }
         box.remove();
@@ -1816,18 +1840,17 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     plus.addEventListener('pointerdown',e=>{
       if(e.button!==0||menu||document.body.classList.contains('typing')||document.body.classList.contains('writing-full')||insertInProgress)return;
-      used=false;id=e.pointerId;sx=e.clientX;sy=e.clientY;timer=setTimeout(open,320);
-      clearTimeout(voiceTimer);moved=false;
-      if(Speech)voiceTimer=setTimeout(()=>{if(id!==null&&!moved)record();},1100);
+      used=false;id=e.pointerId;sx=e.clientX;sy=e.clientY;
+      timer=setTimeout(Speech?record:open,Speech?420:320);
       addEventListener('pointermove',move);addEventListener('pointerup',end);addEventListener('pointercancel',end);
     });
     plus.addEventListener('click',e=>{if(used){used=false;e.preventDefault();e.stopImmediatePropagation();}},true);
     plus.addEventListener('contextmenu',e=>e.preventDefault());
-    if(!localStorage.getItem('swiss_hint2')){
+    if(!localStorage.getItem('swiss_hint3')){
       const hint=document.createElement('div');hint.id='hint';
-      hint.innerHTML='<i></i><i></i><span>Проведите по плюсу вверх: все списки.<br>Держите секунду: голосовой ввод</span>';
+      hint.innerHTML='<i></i><i></i><span>Проведите по плюсу вверх: все списки.<br>Удержите: голосовой ввод</span>';
       document.body.appendChild(hint);
-      const done=()=>{localStorage.setItem('swiss_hint2','1');hint.remove();removeEventListener('pointerdown',done,true);};
+      const done=()=>{localStorage.setItem('swiss_hint3','1');hint.remove();removeEventListener('pointerdown',done,true);};
       addEventListener('pointerdown',done,true);
     }
   })();
