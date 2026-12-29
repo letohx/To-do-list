@@ -495,6 +495,17 @@ body.stuck #topFade{opacity:1}
 #voice.cancel time{color:#fff}
 </style>
 <style>#insertChoices{display:flex;flex-direction:column;gap:10px}#insertSortCard .compare-btn{width:100%;box-sizing:border-box;white-space:normal;max-height:24vh}</style>
+<style>
+#quote .page:nth-child(3){order:-1}
+#quote .page:nth-child(3) small{font-size:10px}
+/* окно записи */
+#voice{grid-template-columns:52px 1fr}
+#voice output{grid-column:1/-1;display:block;max-height:28vh;overflow-y:auto;margin:4px 0 8px;font-size:18px;font-weight:500;line-height:1.4;text-align:center;overflow-wrap:anywhere}
+#voice output:empty{display:none}
+/* сравнение: два варианта рядом, равноправные */
+#insertChoices{flex-direction:row;align-items:stretch}
+#insertSortCard .compare-btn{flex:1 1 0;width:0;min-width:0;min-height:130px;max-height:46vh;padding:14px 10px;font-size:15px;line-height:1.4}
+</style>
 </head>
 <body data-theme="light">
 <div id="topFade"></div>
@@ -1567,7 +1578,7 @@ document.addEventListener('DOMContentLoaded', () => {
       return {from:'Binance',list:rows.map(r=>({t:r[0],o:+r[1],h:+r[2],l:+r[3],c:+r[4]}))};
     }
   }
-  const usd=v=>'$'+Math.round(v).toLocaleString('ru-RU');
+  const usd=v=>'$'+v.toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2});
   async function loadCoin(){
     const r=await cached('swiss_candles4',2,days),list=r?.data?.list;
     // свечи должны быть именно вчерашней и сегодняшней
@@ -1587,7 +1598,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if(red)verdict=t.o>=y.c?'Бычьего нет: открытие не ниже закрытия':t.c>y.o?'Пока бычье поглощение':'Бычьего нет: нужно выше '+usd(y.o);
     if(green)verdict=t.o<=y.c?'Медвежьего нет: открытие не выше закрытия':t.c<y.o?'Пока медвежье поглощение':'Медвежьего нет: нужно ниже '+usd(y.o);
     const left=Math.max(0,86400000-(Date.now()-t.t)),change=(t.c/y.c-1)*100;
-    fill(coinPage,'Bitcoin: '+usd(t.c)+' '+(change<0?'▼':'▲')+Math.abs(change).toFixed(1)+'%',verdict+'\nДо закрытия '+Math.floor(left/3600000)+' ч '+Math.floor(left/60000)%60+' мин · '+r.data.from+', '+clock(r.at));
+    fill(coinPage,'Bitcoin: '+usd(t.c)+' '+(change<0?'▼':'▲')+Math.abs(change).toFixed(1)+'%',verdict+'\nОткр. '+usd(t.o)+' · вчера закр. '+usd(y.c)+'\nДо закрытия '+Math.floor(left/3600000)+' ч '+Math.floor(left/60000)%60+' мин · '+r.data.from+', '+clock(r.at));
   }
   // data.json каждый час обновляет GitHub (файл .github/workflows/data.yml)
   const owner=location.hostname.split('.')[0],repo=location.pathname.split('/')[1]||'';
@@ -1671,7 +1682,7 @@ document.addEventListener('DOMContentLoaded', () => {
   addEventListener('online',refresh);
   refresh();setInterval(refresh,300000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
-  requestAnimationFrame(()=>{pages.scrollLeft=(+localStorage.getItem('swiss_panel')||0)*pages.clientWidth;markPage();});
+  requestAnimationFrame(()=>{pages.scrollLeft=0;markPage();});
   (function(){
     const plus=$('floatingBtn'),SHOW=6,STEP=50,START=48,R=310;
     let timer,menu=null,pills=[],names=[],picked=-1,offset=0,angle=0,used=false,id=null,sx=0,sy=0,cx=0,cy=0,away=false,raf=0,last=0;
@@ -1704,7 +1715,7 @@ document.addEventListener('DOMContentLoaded', () => {
       document.body.appendChild(menu);layout();
       pills.slice(0,SHOW).forEach((pill,i)=>{
         const a=pill.getBoundingClientRect();
-        pill.animate([{translate:`${cx-a.left-a.width/2}px ${cy-a.top-a.height/2}px`,scale:'.15',opacity:0},{translate:'0 0',scale:'1'}],{duration:320,delay:i*18,easing:'cubic-bezier(.25,1.35,.45,1)',fill:'backwards'});
+        pill.animate([{translate:`${cx-a.left-a.width/2}px ${cy-a.top-a.height/2}px`,scale:'.15',opacity:0},{translate:'0 0',scale:'1'}],{duration:380,delay:i*28,easing:'cubic-bezier(.25,1.35,.45,1)',fill:'backwards'});
       });
       plus.classList.add('arc-open');sparks(cx,cy,12,70);navigator.vibrate?.(14);
       last=performance.now();raf=requestAnimationFrame(spin);
@@ -1731,7 +1742,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // влево, вверх или к середине экрана — отмена
         voice.cancel=sx-e.clientX>60||sy-e.clientY>60;
         voice.box.classList.toggle('cancel',voice.cancel);
-        voice.box.querySelector('p').textContent=voice.cancel?'Отпустите, чтобы отменить':'Идёт запись';
+        voice.box.querySelector('p').textContent=voice.cancel?'Отпустите, чтобы отменить':'Идёт распознавание';
         return;
       }
       if(!menu){
@@ -1739,7 +1750,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if(sy-e.clientY>14||sx-e.clientX>14)open();else return;
       }
       const dx=cx-e.clientX,dy=cy-e.clientY;
-      away=Math.hypot(dx,dy)>45;
+      away=Math.hypot(dx,dy)>70&&dx>-25&&dy>-25;
       angle=clamp(Math.atan2(dy,dx)/(Math.PI/2));
       point();
     }
@@ -1750,9 +1761,9 @@ document.addEventListener('DOMContentLoaded', () => {
         if(pill.style.opacity==='0')return;
         if(i===chosen)pill.style.visibility='hidden';
         else if(chosen>=0)pill.animate([{scale:'1',filter:'blur(0px)'},{scale:'.88',filter:'blur(7px)',opacity:0}],{duration:230,easing:'ease-out',fill:'forwards'});
-        else{const a=pill.getBoundingClientRect();pill.animate([{translate:'0 0',scale:'1'},{translate:`${cx-a.left-a.width/2}px ${cy-a.top-a.height/2}px`,scale:'.15',opacity:0}],{duration:240,easing:'cubic-bezier(.5,0,.8,.5)',fill:'forwards'});}
+        else{const a=pill.getBoundingClientRect();pill.animate([{translate:'0 0',scale:'1'},{translate:`${cx-a.left-a.width/2}px ${cy-a.top-a.height/2}px`,scale:'.15',opacity:0}],{duration:340,delay:(pills.length-1-i)%SHOW*22,easing:'cubic-bezier(.55,-.25,.75,.6)',fill:'forwards'});}
       });
-      setTimeout(()=>old.remove(),400);
+      setTimeout(()=>old.remove(),520);
       plus.animate([{scale:'1'},{scale:'.8',offset:.35},{scale:'1.08',offset:.7},{scale:'1'}],{duration:320});
     }
     function flyToTab(copy,from){
@@ -1804,10 +1815,9 @@ document.addEventListener('DOMContentLoaded', () => {
     function record(){
       if(menu)close(-1);
       const box=document.createElement('div');box.id='voice';
-      box.innerHTML='<div class="mic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></div><div class="wave">'+Array.from({length:21},(_,i)=>'<i style="animation-delay:-'+(i*137%900)+'ms"></i>').join('')+'</div><time>0:00</time><p>Идёт запись</p><small>Отпустите — добавить · влево или вверх — отмена</small>';
+      box.innerHTML='<div class="mic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></div><div class="wave">'+Array.from({length:21},(_,i)=>'<i style="animation-delay:-'+(i*137%900)+'ms"></i>').join('')+'</div><p>Идёт распознавание</p><output></output><small>Отпустите — добавить · влево или вверх — отмена</small>';
       document.body.appendChild(box);
-      const rec=new Speech(),state={rec,box,text:'',cancel:false,error:''},began=Date.now();
-      state.clock=setInterval(()=>{const t=Math.floor((Date.now()-began)/1000);box.querySelector('time').textContent=Math.floor(t/60)+':'+String(t%60).padStart(2,'0');},250);
+      const rec=new Speech(),state={rec,box,text:'',cancel:false,error:''};
       rec.lang='ru-RU';rec.interimResults=true;rec.continuous=true;
       rec.onresult=e=>{
         // Android иногда повторяет уже сказанное, поэтому склеиваем без дублей
@@ -1817,13 +1827,14 @@ document.addEventListener('DOMContentLoaded', () => {
           if(part.toLowerCase().startsWith(text.toLowerCase()))text=part;else text+=' '+part;
         }
         state.text=text.trim();
+        const live=box.querySelector('output');live.textContent=state.text;live.scrollTop=live.scrollHeight;
         // полоски «вздрагивают», когда голос услышан
         box.querySelector('.wave').animate([{scale:'1 1'},{scale:'1 1.6'},{scale:'1 1'}],{duration:280});
       };
       rec.onerror=e=>{state.error=e.error;};
       rec.onend=async()=>{
         if(id!==null&&!state.error){try{rec.start();return;}catch(_){}}
-        voice=null;plus.classList.remove('recording');clearInterval(state.clock);
+        voice=null;plus.classList.remove('recording');
         const text=state.text;
         if(state.error&&state.error!=='aborted'&&!text){
           box.querySelector('p').textContent=state.error==='not-allowed'?'Разрешите доступ к микрофону и попробуйте снова':'Не получилось распознать. Проверьте интернет';
