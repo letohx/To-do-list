@@ -506,6 +506,15 @@ body.stuck #topFade{opacity:1}
 #insertChoices{flex-direction:row;align-items:stretch}
 #insertSortCard .compare-btn{flex:1 1 0;width:0;min-width:0;min-height:130px;max-height:46vh;padding:14px 10px;font-size:15px;line-height:1.4}
 </style>
+<style>
+#voice{animation:voice-in .42s cubic-bezier(.2,1.15,.35,1);transform-origin:85% 100%;transition:background-color .2s,color .2s,opacity .2s}
+@keyframes voice-in{from{opacity:0;transform:translateY(46px) scale(.82)}}
+#voice .wave{justify-content:center;gap:4px;height:24px}
+#voice p{margin:10px 0 0;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+#voice output{margin:8px 0 10px;padding:12px 14px;border-radius:16px;background:color-mix(in srgb,var(--accent) 11%,transparent);border:1px solid color-mix(in srgb,var(--accent) 28%,transparent);color:var(--text);font-size:19px;font-weight:650;transition:background-color .2s}
+#voice small{font-size:10.5px;opacity:.8}
+#voice.cancel p{color:#fff}#voice.cancel output{color:#fff;background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.3)}
+</style>
 </head>
 <body data-theme="light">
 <div id="topFade"></div>
@@ -1796,7 +1805,11 @@ document.addEventListener('DOMContentLoaded', () => {
       removeEventListener('pointermove',move);removeEventListener('pointerup',end);removeEventListener('pointercancel',end);
       if(voice){
         if(e.type!=='pointerup')voice.cancel=true;
-        voice.box.classList.add('finishing');voice.rec.stop();
+        if(voice.cancel){
+          const gone=voice.box;voice.dusted=true;
+          navigator.vibrate?.([18,45,30]);dust(gone);setTimeout(()=>gone.remove(),560);
+          voice.rec.abort?voice.rec.abort():voice.rec.stop();
+        }else{voice.box.classList.add('finishing');voice.rec.stop();}
         plus.classList.remove('recording');setTimeout(()=>{used=false;},350);return;
       }
       if(!menu){used=false;return;}
@@ -1815,7 +1828,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function record(){
       if(menu)close(-1);
       const box=document.createElement('div');box.id='voice';
-      box.innerHTML='<div class="mic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></div><div class="wave">'+Array.from({length:21},(_,i)=>'<i style="animation-delay:-'+(i*137%900)+'ms"></i>').join('')+'</div><p>Идёт распознавание</p><output></output><small>Отпустите — добавить · влево или вверх — отмена</small>';
+      box.innerHTML='<div class="mic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></div><div class="wave">'+Array.from({length:13},(_,i)=>'<i style="animation-delay:-'+(i*137%900)+'ms"></i>').join('')+'</div><p>Идёт распознавание</p><output class="name"></output><small>Отпустите — добавить · влево или вверх — отмена</small>';
       document.body.appendChild(box);
       const rec=new Speech(),state={rec,box,text:'',cancel:false,error:''};
       rec.lang='ru-RU';rec.interimResults=true;rec.continuous=true;
@@ -1840,7 +1853,9 @@ document.addEventListener('DOMContentLoaded', () => {
           box.querySelector('p').textContent=state.error==='not-allowed'?'Разрешите доступ к микрофону и попробуйте снова':'Не получилось распознать. Проверьте интернет';
           setTimeout(()=>box.remove(),2200);return;
         }
-        box.remove();
+        if(!state.dusted){
+          box.animate([{opacity:1,translate:'0 0',scale:'1'},{opacity:0,translate:'0 -36px',scale:'.94'}],{duration:260,easing:'ease-in',fill:'forwards'}).onfinish=()=>box.remove();
+        }
         if(state.cancel||!text||insertInProgress)return;
         const draft=itemInput.value;itemInput.value=text.charAt(0).toUpperCase()+text.slice(1);
         navigator.vibrate?.([12,40,24]);
