@@ -474,7 +474,7 @@ body.stuck #topFade{opacity:1}
 #voice{position:fixed;left:16px;right:16px;bottom:calc(108px + env(safe-area-inset-bottom));z-index:12;padding:18px 20px;border-radius:26px;background:var(--solid);color:var(--text);box-shadow:var(--edge),0 16px 40px rgba(0,0,0,.18);animation:arcIn .2s}
 #voice p{margin:0 0 8px;font-size:17px;font-weight:500;line-height:1.4;max-height:40vh;overflow:auto}
 #voice small{font-size:11.5px;color:var(--muted)}
-#voice.cancel{background:#b8434d;color:#fff}#voice.cancel small{color:#fff}
+#voice.cancel small{color:#fff}
 #voice.finishing{opacity:.7}
 </style>
 <style>
@@ -541,8 +541,8 @@ body.stuck #topFade{opacity:1}
 <style>
 #voiceDim,.dim-out{position:fixed;inset:0;z-index:9;pointer-events:none;background:radial-gradient(130% 90% at 80% 90%,color-mix(in srgb,var(--accent) 26%,transparent),transparent 60%),rgba(8,14,22,.42);-webkit-backdrop-filter:blur(9px) saturate(120%);backdrop-filter:blur(9px) saturate(120%)}
 [data-theme="dark"] #voiceDim,[data-theme="dark"] .dim-out{background:radial-gradient(130% 90% at 80% 90%,color-mix(in srgb,var(--accent2) 22%,transparent),transparent 60%),rgba(0,0,0,.66)}
-#voice:not(.cancel){background:linear-gradient(165deg,color-mix(in srgb,var(--solid) 90%,#fff),var(--solid));border:1.5px solid color-mix(in srgb,var(--accent2) 65%,transparent);box-shadow:inset 0 1px 1px rgba(255,255,255,.5),0 0 0 5px color-mix(in srgb,var(--accent2) 16%,transparent),0 0 44px color-mix(in srgb,var(--accent2) 38%,transparent),0 24px 60px rgba(0,0,0,.4)}
-[data-theme="dark"] #voice:not(.cancel){background:linear-gradient(165deg,color-mix(in srgb,var(--solid) 86%,#fff),color-mix(in srgb,var(--solid) 96%,#fff));box-shadow:inset 0 1px 1px rgba(255,255,255,.18),0 0 0 5px color-mix(in srgb,var(--accent2) 18%,transparent),0 0 48px color-mix(in srgb,var(--accent2) 42%,transparent),0 24px 60px rgba(0,0,0,.7)}
+#voice{background:linear-gradient(165deg,color-mix(in srgb,var(--solid) 90%,#fff),var(--solid));border:1.5px solid color-mix(in srgb,var(--accent2) 65%,transparent);box-shadow:inset 0 1px 1px rgba(255,255,255,.5),0 0 0 5px color-mix(in srgb,var(--accent2) 16%,transparent),0 0 44px color-mix(in srgb,var(--accent2) 38%,transparent),0 24px 60px rgba(0,0,0,.4)}
+[data-theme="dark"] #voice{background:linear-gradient(165deg,color-mix(in srgb,var(--solid) 86%,#fff),color-mix(in srgb,var(--solid) 96%,#fff));box-shadow:inset 0 1px 1px rgba(255,255,255,.18),0 0 0 5px color-mix(in srgb,var(--accent2) 18%,transparent),0 0 48px color-mix(in srgb,var(--accent2) 42%,transparent),0 24px 60px rgba(0,0,0,.7)}
 </style>
 <style>#voiceDim,.dim-out{-webkit-backdrop-filter:blur(2.5px);backdrop-filter:blur(2.5px);background:rgba(8,14,22,.16)}[data-theme="dark"] #voiceDim,[data-theme="dark"] .dim-out{background:rgba(0,0,0,.34)}</style>
 <style>
@@ -555,8 +555,27 @@ body.stuck #topFade{opacity:1}
 #voiceDim,.dim-out{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(8,14,22,.1);will-change:opacity}
 [data-theme="dark"] #voiceDim,[data-theme="dark"] .dim-out{background:rgba(0,0,0,.24)}
 #voice{will-change:transform,opacity}
-#voice:not(.cancel),[data-theme="dark"] #voice:not(.cancel){box-shadow:0 0 0 3px color-mix(in srgb,var(--accent2) 18%,transparent),0 10px 28px rgba(0,0,0,.28)}
+#voice,[data-theme="dark"] #voice{box-shadow:0 0 0 3px color-mix(in srgb,var(--accent2) 18%,transparent),0 10px 28px rgba(0,0,0,.28)}
 #floatingBtn.recording{-webkit-backdrop-filter:none;backdrop-filter:none}
+</style>
+<style>
+/* плавное затемнение дуги и в обе стороны */
+#arc{background:none;animation:none}
+#arc::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(circle 420px at calc(100% - 46px) calc(100% - 48px),color-mix(in srgb,var(--bg) 96%,transparent) 55%,color-mix(in srgb,var(--bg) 40%,transparent));transition:opacity .22s ease;animation:arcIn .22s ease}
+#arc.closing::before{opacity:0;animation:none}
+/* отмена записи: быстрый мягкий переход, ничего не сдвигается */
+#voice{isolation:isolate;overflow:hidden;transition:scale .18s cubic-bezier(.3,1.5,.5,1),border-color .18s,box-shadow .18s,opacity .2s}
+#voice::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:linear-gradient(165deg,#d15a63,#a93844);opacity:0;transition:opacity .18s ease}
+#voice.cancel::before{opacity:1}
+#voice.cancel{border-color:#e8808a;box-shadow:0 0 0 3px rgba(209,90,99,.25),0 10px 28px rgba(0,0,0,.28)}
+#voice p{white-space:nowrap;transition:color .18s}
+#voice output,#voice small,#voice .wave i{transition:color .18s,background-color .18s,border-color .18s}
+#voice.cancel small{color:#fff}
+#voice .mic{position:relative;transition:background-color .18s,color .18s}
+#voice .mic svg{position:absolute;transition:opacity .18s,scale .22s cubic-bezier(.3,1.6,.5,1)}
+#voice .mic .bin,#voice.cancel .mic svg:not(.bin){opacity:0;scale:.5}
+#voice.cancel .mic .bin{opacity:1;scale:1}
+#voice.cancel .mic{background:#fff;color:#b8434d}
 </style>
 </head>
 <body data-theme="light">
@@ -1834,7 +1853,11 @@ document.addEventListener('DOMContentLoaded', () => {
         // влево, вверх или к середине экрана — отмена
         voice.cancel=sx-e.clientX>60||sy-e.clientY>60;
         voice.box.classList.toggle('cancel',voice.cancel);
-        voice.box.querySelector('p').textContent=voice.cancel?'Отпустите, чтобы отменить':'Идёт распознавание';
+        const label=voice.box.querySelector('p'),next=voice.cancel?'Отпустите для отмены':'Идёт распознавание';
+        if(label.textContent!==next){
+          label.textContent=next;label.animate([{opacity:0,translate:'0 5px'},{opacity:1,translate:'0 0'}],{duration:160,easing:'ease-out'});
+          if(voice.cancel)navigator.vibrate?.(12);
+        }
         return;
       }
       if(!menu){
@@ -1962,7 +1985,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function record(){
       if(menu)close(-1);
       const box=document.createElement('div');box.id='voice';
-      box.innerHTML='<div class="mic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></div><div class="wave">'+Array.from({length:13},(_,i)=>'<i style="animation-delay:-'+(i*137%900)+'ms"></i>').join('')+'</div><p>Идёт распознавание</p><output class="name"></output><small>Отпустите — добавить · влево или вверх — отмена</small>';
+      box.innerHTML='<div class="mic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg><svg class="bin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></div><div class="wave">'+Array.from({length:13},(_,i)=>'<i style="animation-delay:-'+(i*137%900)+'ms"></i>').join('')+'</div><p>Идёт распознавание</p><output class="name"></output><small>Отпустите — добавить · влево или вверх — отмена</small>';
       document.body.appendChild(box);fromPlus(box);
       // фон уходит в тень, всё внимание на запись
       const dim=document.createElement('div');dim.id='voiceDim';document.body.appendChild(dim);
