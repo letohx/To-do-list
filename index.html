@@ -538,6 +538,18 @@ body.stuck #topFade{opacity:1}
 <style>:root[data-theme][data-skin="sky"]{--bg:#e6f2fb;--text:#12263a;--muted:#4a627a;--accent:#1f78b8;--accent2:#38a0d8;--solid:#f6fbff;--a:#9fd4ff;--b:#c2e9ff;--c:#d8ccff;--d:#bff0e6}:root[data-theme][data-skin="rose"]{--bg:#f9eaf0;--text:#361a27;--muted:#7a5563;--accent:#b8436e;--accent2:#d86a93;--solid:#fff7fa;--a:#ffb3cd;--b:#ffd0c2;--c:#e2c2ff;--d:#ffc9de}:root[data-theme][data-skin="lemon"]{--bg:#f7f4e2;--text:#2b2812;--muted:#6b6440;--accent:#857300;--accent2:#a89416;--solid:#fffdf2;--a:#ffe66d;--b:#d7f27a;--c:#ffd09a;--d:#f6efb0}:root[data-theme][data-skin="sand"]{--bg:#eee8de;--text:#2a241b;--muted:#6d6353;--accent:#80664a;--accent2:#a08462;--solid:#faf7f1;--a:#dcc7a4;--b:#e8d9bd;--c:#c9b8a6;--d:#d5cdb8}:root[data-theme][data-skin="graphite"]{--bg:#14161a;--text:#eef0f3;--muted:#a6adb8;--accent:#55657a;--accent2:#7088a3;--solid:#1f2229;--a:#3a4556;--b:#2c3440;--c:#454052;--d:#283038;--card:#1f2229}:root[data-theme][data-skin="cherry"]{--bg:#19070c;--text:#ffeef1;--muted:#c9a0aa;--accent:#a8324c;--accent2:#cf4b66;--solid:#2a1017;--a:#7a1330;--b:#8a2b1c;--c:#4a1248;--d:#5c0f22;--card:#2a1017}:root[data-theme][data-skin="forest"]{--bg:#0a120a;--text:#eef6e8;--muted:#a5b89c;--accent:#3d7a3a;--accent2:#5c9e4e;--solid:#152215;--a:#2c5a24;--b:#4d6b14;--c:#0f4a38;--d:#35421a;--card:#152215}:root[data-theme][data-skin="indigo"]{--bg:#0b0a22;--text:#eeeeff;--muted:#aaa9d0;--accent:#4a48c0;--accent2:#6d6ae0;--solid:#18163a;--a:#2f2a9a;--b:#0f4f9a;--c:#5a1f8a;--d:#1c1a60;--card:#18163a}:root[data-theme][data-skin="sunset"]{--bg:#1a0d14;--text:#fff0e8;--muted:#cbaaa4;--accent:#b4523c;--accent2:#d9754f;--solid:#2a161d;--a:#a8461f;--b:#8a1f56;--c:#3d2a7a;--d:#8a6a14;--card:#2a161d}:root[data-theme][data-skin="aurora"]{--bg:#04121a;--text:#e8fbff;--muted:#98bfc8;--accent:#0f7f8c;--accent2:#1fae9e;--solid:#0d222c;--a:#0aa37f;--b:#1566b0;--c:#6a2fa0;--d:#0b7a8a;--card:#0d222c}
 #skins{grid-template-columns:1fr 1fr;width:240px;max-height:min(70vh,calc(100vh - 110px));overflow-y:auto;overscroll-behavior:contain}
 </style>
+<style>
+#voiceDim,.dim-out{position:fixed;inset:0;z-index:9;pointer-events:none;background:radial-gradient(130% 90% at 80% 90%,color-mix(in srgb,var(--accent) 26%,transparent),transparent 60%),rgba(8,14,22,.42);-webkit-backdrop-filter:blur(9px) saturate(120%);backdrop-filter:blur(9px) saturate(120%)}
+[data-theme="dark"] #voiceDim,[data-theme="dark"] .dim-out{background:radial-gradient(130% 90% at 80% 90%,color-mix(in srgb,var(--accent2) 22%,transparent),transparent 60%),rgba(0,0,0,.66)}
+#voice:not(.cancel){background:linear-gradient(165deg,color-mix(in srgb,var(--solid) 90%,#fff),var(--solid));border:1.5px solid color-mix(in srgb,var(--accent2) 65%,transparent);box-shadow:inset 0 1px 1px rgba(255,255,255,.5),0 0 0 5px color-mix(in srgb,var(--accent2) 16%,transparent),0 0 44px color-mix(in srgb,var(--accent2) 38%,transparent),0 24px 60px rgba(0,0,0,.4)}
+[data-theme="dark"] #voice:not(.cancel){background:linear-gradient(165deg,color-mix(in srgb,var(--solid) 86%,#fff),color-mix(in srgb,var(--solid) 96%,#fff));box-shadow:inset 0 1px 1px rgba(255,255,255,.18),0 0 0 5px color-mix(in srgb,var(--accent2) 18%,transparent),0 0 48px color-mix(in srgb,var(--accent2) 42%,transparent),0 24px 60px rgba(0,0,0,.7)}
+</style>
+<style>#voiceDim,.dim-out{-webkit-backdrop-filter:blur(2.5px);backdrop-filter:blur(2.5px);background:rgba(8,14,22,.16)}[data-theme="dark"] #voiceDim,[data-theme="dark"] .dim-out{background:rgba(0,0,0,.34)}</style>
+<style>
+.genie{position:fixed;inset:0;z-index:12;pointer-events:none}
+.genie #voice{position:fixed;animation:none}
+#voiceDim,.dim-out{-webkit-backdrop-filter:blur(1px);backdrop-filter:blur(1px)}
+</style>
 </head>
 <body data-theme="light">
 <div id="topFade"></div>
@@ -1867,10 +1879,11 @@ document.addEventListener('DOMContentLoaded', () => {
       clearTimeout(timer);id=null;
       removeEventListener('pointermove',move);removeEventListener('pointerup',end);removeEventListener('pointercancel',end);
       if(voice){
+        undim();
         if(e.type!=='pointerup')voice.cancel=true;
         if(voice.cancel){
           const gone=voice.box;voice.dusted=true;
-          navigator.vibrate?.([18,45,30]);dust(gone);setTimeout(()=>gone.remove(),560);
+          navigator.vibrate?.([18,45,30]);gone.stopGenie?.();dust(gone);setTimeout(()=>gone.remove(),560);
           voice.rec.abort?voice.rec.abort():voice.rec.stop();
         }else{voice.box.classList.add('finishing');voice.rec.stop();}
         plus.classList.remove('recording');setTimeout(()=>{used=false;},350);return;
@@ -1889,34 +1902,43 @@ document.addEventListener('DOMContentLoaded', () => {
     const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
     let voice=null;
     // ничего не сказано — окно сворачивается обратно в плюс
-    function genie(box){
-      box.style.transformOrigin='50% 50%';
-      const a=box.getBoundingClientRect(),b=plus.getBoundingClientRect();
+    // «джинн» как на Mac: окно режется на тонкие полоски, и каждая вместе с текстом тянется в плюс
+    function genie(box,from,to,duration,done){
+      box.stopGenie?.();
+      const a=box.getBoundingClientRect(),b=plus.getBoundingClientRect(),N=40,strip=a.height/N;
       const px=b.left+b.width/2,py=b.top+b.height/2,mix=(x,y,k)=>x+(y-x)*k,clamp=v=>Math.min(1,Math.max(0,v)),ease=v=>v*v*(3-2*v);
-      // кадр формы: t=0 — капля в плюсе, t=1 — целое окно; нижние строки «отстают»
-      return t=>{
-        const rows=Array.from({length:11},(_,i)=>{
-          const r=i/10,wide=ease(clamp(t*1.75-r*.75)),high=ease(clamp(t*1.3-r*.12));
-          return {l:mix(px-4,a.left,wide),r:mix(px+4,a.right,wide),y:mix(py+(r-.5)*8,a.top+r*a.height,high)};
-        });
-        const left=Math.min(...rows.map(q=>q.l)),right=Math.max(...rows.map(q=>q.r)),top=rows[0].y,bottom=rows[10].y;
-        const w=right-left,h=Math.max(1,bottom-top),pc=(v,size)=>(v/size*100).toFixed(2)+'%';
-        const points=[...rows.map(q=>pc(q.l-left,w)+' '+pc(q.y-top,h)),...rows.slice().reverse().map(q=>pc(q.r-left,w)+' '+pc(q.y-top,h))];
-        return {transform:`translate(${left+w/2-a.left-a.width/2}px,${top+h/2-a.top-a.height/2}px) scale(${w/a.width},${h/a.height})`,clipPath:`polygon(${points.join(',')})`};
+      // t=0 — капля в плюсе, t=1 — целое окно; нижние строки «отстают»
+      const row=(t,r)=>{
+        const wide=ease(clamp(t*1.75-r*.75)),high=ease(clamp(t*1.3-r*.12));
+        return {l:mix(px-4,a.left,wide),r:mix(px+4,a.right,wide),y:mix(py+(r-.5)*8,a.top+r*a.height,high)};
       };
+      const layer=document.createElement('div');layer.className='genie';
+      let last;
+      for(let i=0;i<N;i++){
+        const piece=box.cloneNode(true),cy=(i+.5)*strip;
+        piece.style.cssText=`left:${a.left}px;top:${a.top}px;right:auto;bottom:auto;width:${a.width}px;height:${a.height}px;margin:0;visibility:visible;box-shadow:none;transform-origin:50% ${cy}px;clip-path:inset(${Math.max(0,i*strip-.6)}px 0 ${Math.max(0,a.height-(i+1)*strip-.6)}px 0)`;
+        layer.appendChild(piece);
+        const frames=Array.from({length:31},(_,f)=>{
+          const t=mix(from,to,ease(f/30)*.5+f/60),top=row(t,i/N),end=row(t,(i+1)/N),mid=row(t,(i+.5)/N);
+          return {transform:`translate(${(mid.l+mid.r)/2-a.left-a.width/2}px,${(top.y+end.y)/2-a.top-cy}px) scale(${(mid.r-mid.l)/a.width},${Math.max(.01,(end.y-top.y)/strip)})`,opacity:Math.min(1,t*7)};
+        });
+        last={piece,frames};
+        piece.pending=frames;
+      }
+      document.body.appendChild(layer);box.style.visibility='hidden';
+      const running=[...layer.children].map(piece=>piece.animate(piece.pending,{duration,fill:'both'}));
+      box.stopGenie=()=>{layer.remove();box.style.visibility='';box.stopGenie=null;};
+      running.at(-1).onfinish=()=>{box.stopGenie?.();done?.();};
     }
-    const steps=(shape,from,to,count)=>Array.from({length:count+1},(_,i)=>shape(from+(to-from)*i/count));
     function fromPlus(box){
       if(calm())return;
-      const shape=genie(box),full=shape(1);
       // в конце окно чуть «булькает», как пузырёк
-      const wobble=(x,y)=>({transform:`translate(0px,0px) scale(${x},${y})`,clipPath:full.clipPath});
-      box.animate([...steps(shape,0,1,22).map((f,i)=>({...f,offset:i/22*.68})),{...wobble(1.035,.95),offset:.79},{...wobble(.985,1.025),offset:.9},{...wobble(1,1),offset:1}],{duration:700,easing:'cubic-bezier(.35,.15,.45,1)'});
+      genie(box,0,1,460,()=>box.animate([{scale:'1 1'},{scale:'1.03 .955',offset:.35},{scale:'.988 1.022',offset:.7},{scale:'1 1'}],{duration:260,easing:'ease-out'}));
     }
     function intoPlus(box){
       box.style.pointerEvents='none';
-      const frames=steps(genie(box),1,0,22);frames[22].opacity=0;frames[21].opacity=1;
-      box.animate(frames,{duration:calm()?1:440,easing:'cubic-bezier(.5,0,.75,.6)',fill:'forwards'}).onfinish=()=>box.remove();
+      if(calm()){box.remove();return;}
+      genie(box,1,0,420,()=>box.remove());
     }
     // окно перелетает к новой задаче и превращается в неё
     function land(box,name,morph){
@@ -1935,6 +1957,7 @@ document.addEventListener('DOMContentLoaded', () => {
         li.animate([{scale:'1.035',boxShadow:'0 0 0 4px rgba(63,217,171,.6),0 10px 28px rgba(13,124,112,.3)'},{scale:'1',boxShadow:'0 0 0 14px rgba(63,217,171,0)'}],{duration:700,easing:'ease-out'});
       };
       if(!morph||calm()){if(morph)box.remove();setTimeout(arrive,430);return;}
+      box.stopGenie?.();
       const a=box.getBoundingClientRect(),title=document.createElement('b');
       li.style.visibility='hidden';
       title.textContent=name;
@@ -1946,11 +1969,19 @@ document.addEventListener('DOMContentLoaded', () => {
         {left:target.left+'px',top:target.top+from-to+'px',width:target.width+'px',height:target.height+'px',borderRadius:'24px'}],
         {duration:520,easing:'cubic-bezier(.45,0,.2,1)',fill:'forwards'}).onfinish=arrive;
     }
+    function undim(){
+      const dim=$('voiceDim');if(!dim)return;
+      dim.removeAttribute('id');dim.className='dim-out';
+      dim.animate([{opacity:1},{opacity:0}],{duration:300,fill:'forwards'}).onfinish=()=>dim.remove();
+    }
     function record(){
       if(menu)close(-1);
       const box=document.createElement('div');box.id='voice';
       box.innerHTML='<div class="mic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></div><div class="wave">'+Array.from({length:13},(_,i)=>'<i style="animation-delay:-'+(i*137%900)+'ms"></i>').join('')+'</div><p>Идёт распознавание</p><output class="name"></output><small>Отпустите — добавить · влево или вверх — отмена</small>';
       document.body.appendChild(box);fromPlus(box);
+      // фон уходит в тень, всё внимание на запись
+      const dim=document.createElement('div');dim.id='voiceDim';document.body.appendChild(dim);
+      dim.animate([{opacity:0},{opacity:1}],{duration:280,easing:'ease-out'});
       const rec=new Speech(),state={rec,box,text:'',cancel:false,error:''};
       rec.lang='ru-RU';rec.interimResults=true;rec.continuous=true;
       rec.onresult=e=>{
@@ -1968,7 +1999,7 @@ document.addEventListener('DOMContentLoaded', () => {
       rec.onerror=e=>{state.error=e.error;};
       rec.onend=async()=>{
         if(id!==null&&!state.error){try{rec.start();return;}catch(_){}}
-        voice=null;plus.classList.remove('recording');
+        voice=null;plus.classList.remove('recording');undim();
         if(state.dusted){box.remove();return;}
         const text=state.text;
         if(!text){
@@ -1990,7 +2021,7 @@ document.addEventListener('DOMContentLoaded', () => {
         await adding;itemInput.value=draft;fitInput();
       };
       voice=state;used=true;plus.classList.add('recording');navigator.vibrate?.(35);
-      try{rec.start();}catch(_){box.remove();voice=null;plus.classList.remove('recording');}
+      try{rec.start();}catch(_){box.remove();undim();voice=null;plus.classList.remove('recording');}
     }
     plus.addEventListener('pointerdown',e=>{
       if(e.button!==0||menu||document.body.classList.contains('typing')||document.body.classList.contains('writing-full')||insertInProgress)return;
