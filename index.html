@@ -530,6 +530,18 @@ html::after{height:calc(22px + env(safe-area-inset-bottom,0px));background:linea
 body.tight1 .top{margin-bottom:10px}body.tight1 .empty{padding:8px 24px}body.tight1 .empty::before{display:none}body.tight1 #quote{padding-top:0}body.tight1 .input-group{margin-bottom:8px}body.tight1 .slot{margin-bottom:4px}
 body.tight2 .slot .hint{display:none}body.tight2 .empty{padding:2px 24px;font-size:12.5px}
 </style>
+<style>
+#skins button.auto{grid-column:1/-1}
+#skins button.auto i{background:conic-gradient(#ffb08f,#6fe0c4,#7d9ab5,#0b8a70,#15171c,#ffb08f)}
+</style>
+<style>
+:root[data-theme][data-skin="dawn"]{--bg:#f4eaf2;--text:#2e1d33;--muted:#715a78;--accent:#9a4f8f;--accent2:#bd70a8;--solid:#fdf7fb;--a:#ffc2b8;--b:#d8b8ff;--c:#ffd9a0;--d:#f7b6d2}
+:root[data-theme][data-skin="pearl"]{--bg:#eef0f2;--text:#1b2026;--muted:#56606c;--accent:#4a6274;--accent2:#668197;--solid:#fbfcfd;--a:#d3e2ee;--b:#e9dfee;--c:#f1e4d8;--d:#d9ebe4}
+:root[data-theme][data-skin="midnight"]{--bg:#05070f;--text:#e9edfb;--muted:#97a0bf;--accent:#34498f;--accent2:#4c66b8;--solid:#0e1324;--a:#131f52;--b:#0b2a45;--c:#231a4a;--d:#0a1430;--card:#0e1324}
+:root[data-theme][data-skin="mocha"]{--bg:#140e0a;--text:#f7ede4;--muted:#bfa999;--accent:#8a5a3b;--accent2:#b07a52;--solid:#231a14;--a:#5a3a22;--b:#4a2a1c;--c:#3b2c16;--d:#2e1f18;--card:#231a14}
+html::after,:root[data-theme="light"]::after{height:calc(38px + env(safe-area-inset-bottom,0px));background:#000;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);-webkit-mask-image:linear-gradient(to top,#000 0,#000 env(safe-area-inset-bottom,0px),rgba(0,0,0,0.8) calc(env(safe-area-inset-bottom,0px) + 4px),rgba(0,0,0,0.58) calc(env(safe-area-inset-bottom,0px) + 8px),rgba(0,0,0,0.39) calc(env(safe-area-inset-bottom,0px) + 13px),rgba(0,0,0,0.24) calc(env(safe-area-inset-bottom,0px) + 18px),rgba(0,0,0,0.13) calc(env(safe-area-inset-bottom,0px) + 23px),rgba(0,0,0,0.055) calc(env(safe-area-inset-bottom,0px) + 28px),rgba(0,0,0,0.015) calc(env(safe-area-inset-bottom,0px) + 33px),transparent calc(env(safe-area-inset-bottom,0px) + 38px));mask-image:linear-gradient(to top,#000 0,#000 env(safe-area-inset-bottom,0px),rgba(0,0,0,0.8) calc(env(safe-area-inset-bottom,0px) + 4px),rgba(0,0,0,0.58) calc(env(safe-area-inset-bottom,0px) + 8px),rgba(0,0,0,0.39) calc(env(safe-area-inset-bottom,0px) + 13px),rgba(0,0,0,0.24) calc(env(safe-area-inset-bottom,0px) + 18px),rgba(0,0,0,0.13) calc(env(safe-area-inset-bottom,0px) + 23px),rgba(0,0,0,0.055) calc(env(safe-area-inset-bottom,0px) + 28px),rgba(0,0,0,0.015) calc(env(safe-area-inset-bottom,0px) + 33px),transparent calc(env(safe-area-inset-bottom,0px) + 38px))}
+:root[data-theme="light"]::after{background:color-mix(in srgb,var(--bg) 62%,transparent)}
+</style>
 </head>
 <body data-theme="light">
 <div id="topFade"></div>
@@ -1338,8 +1350,8 @@ document.addEventListener('DOMContentLoaded', () => {
     listNames.push(name);items[name]=[];currentListName=name;save();render();
   };
   const skins=[
-    ['mint','Мята','light','#e8efec','#6fe0c4'],['sky','Небо','light','#e6f2fb','#9fd4ff'],['rose','Роза','light','#f9eaf0','#ffb3cd'],['lemon','Лимон','light','#f7f4e2','#ffe66d'],['sand','Песок','light','#eee8de','#dcc7a4'],['lavender','Лаванда','light','#eeebf8','#b9a6ff'],['peach','Персик','light','#f7ece6','#ffb08f'],['mist','Туман','light','#cfd8e0','#7d9ab5'],
-    ['emerald','Изумруд','dark','#07110f','#0b8a70'],['black','Чёрная','dark','#000000','#3a3f47'],['ocean','Океан','dark','#06101f','#1d5fa8'],['plum','Слива','dark','#140b1c','#7a3b9a'],
+    ['mint','Мята','light','#e8efec','#6fe0c4'],['dawn','Рассвет','light','#f4eaf2','#ffc2b8'],['pearl','Жемчуг','light','#eef0f2','#d3e2ee'],['sky','Небо','light','#e6f2fb','#9fd4ff'],['rose','Роза','light','#f9eaf0','#ffb3cd'],['lemon','Лимон','light','#f7f4e2','#ffe66d'],['sand','Песок','light','#eee8de','#dcc7a4'],['lavender','Лаванда','light','#eeebf8','#b9a6ff'],['peach','Персик','light','#f7ece6','#ffb08f'],['mist','Туман','light','#cfd8e0','#7d9ab5'],
+    ['emerald','Изумруд','dark','#07110f','#0b8a70'],['midnight','Полночь','dark','#05070f','#131f52'],['mocha','Мокко','dark','#140e0a','#5a3a22'],['black','Чёрная','dark','#000000','#3a3f47'],['ocean','Океан','dark','#06101f','#1d5fa8'],['plum','Слива','dark','#140b1c','#7a3b9a'],
     ['graphite','Графит','dark','#14161a','#3a4556'],
     ['cherry','Вишня','dark','#19070c','#7a1330'],
     ['forest','Лес','dark','#0a120a','#2c5a24'],
@@ -1347,20 +1359,26 @@ document.addEventListener('DOMContentLoaded', () => {
     ['sunset','Закат','dark','#1a0d14','#a8461f'],
     ['aurora','Сияние','dark','#04121a','#0aa37f']];
   skins.sort((a,b)=>(a[2]==='dark')-(b[2]==='dark'));
+  // «Авто»: тема по времени на телефоне
+  // расписание: [с какого часа, тема]
+  const timetable=[[0,'midnight'],[2,'black'],[5,'dawn'],[7,'peach'],[9,'sky'],[11,'mint'],[14,'pearl'],[16,'sand'],[17,'mist'],[18,'sunset'],[20,'mocha'],[21,'emerald'],[22,'graphite']];
+  const byHour=(h=new Date().getHours())=>timetable.filter(x=>x[0]<=h).pop()[1];
   function applySkin(id){
-    const skin=skins.find(x=>x[0]===id)||skins.find(x=>x[0]==='emerald'),root=document.documentElement;
+    const choice=skins.some(x=>x[0]===id)?id:'auto',real=choice==='auto'?byHour():choice;
+    const skin=skins.find(x=>x[0]===real),root=document.documentElement;
     root.dataset.skin=skin[0];root.dataset.theme=skin[2];
     // точный цвет фона у верхнего края в каждой теме
-    const top={"mint":"#bce8e2","sky":"#cce8fc","rose":"#fbd6e0","lemon":"#f5efb2","sand":"#e8dcc9","lavender":"#d9d6fb","peach":"#fadeca","mist":"#bac9d7","emerald":"#0a3231","black":"#0b0c0f","ocean":"#082c4b","plum":"#2c1645","graphite":"#222730","cherry":"#440f18","forest":"#1c3212","indigo":"#161c54","sunset":"#52201f","aurora":"#07474b"}[skin[0]];
+    const top={"mint":"#bce8e2","dawn":"#f4d8e2","pearl":"#e5eaf0","sky":"#cce8fc","rose":"#fbd6e0","lemon":"#f5efb2","sand":"#e8dcc9","lavender":"#d9d6fb","peach":"#fadeca","mist":"#bac9d7","emerald":"#0a3231","midnight":"#0a1229","mocha":"#2f1e13","black":"#0b0c0f","ocean":"#082c4b","plum":"#2c1645","graphite":"#222730","cherry":"#440f18","forest":"#1c3212","indigo":"#161c54","sunset":"#52201f","aurora":"#07474b"}[skin[0]];
     root.style.setProperty('--top',top);
     document.querySelector('meta[name="theme-color"]').content=top;
-    localStorage.setItem('swiss_skin',skin[0]);localStorage.setItem(STORAGE.theme,skin[2]);
+    localStorage.setItem('swiss_skin',choice);localStorage.setItem(STORAGE.theme,skin[2]);
     $('themeBtn').innerHTML='<i data-lucide="palette"></i>';lucide.createIcons();
   }
   $('themeBtn').onclick=()=>{
     const old=$('skins');if(old){old.remove();return;}
     const box=document.createElement('div');box.id='skins';
-    box.innerHTML=skins.map(x=>`<button type="button" data-id="${x[0]}" class="${x[0]===document.documentElement.dataset.skin?'on':''}"><i style="background:linear-gradient(135deg,${x[3]} 35%,${x[4]})"></i>${x[1]}</button>`).join('');
+    const chosen=localStorage.getItem('swiss_skin');
+    box.innerHTML=`<button type="button" data-id="auto" class="auto ${chosen==='auto'?'on':''}"><i></i>Авто по времени суток</button>`+skins.map(x=>`<button type="button" data-id="${x[0]}" class="${x[0]===chosen?'on':''}"><i style="background:linear-gradient(135deg,${x[3]} 35%,${x[4]})"></i>${x[1]}</button>`).join('');
     const r=$('themeBtn').getBoundingClientRect();box.style.top=r.bottom+8+'px';box.style.right=innerWidth-r.right+'px';
     box.onclick=e=>{
       const button=e.target.closest('button');if(!button)return;
@@ -1610,7 +1628,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if(red)verdict=t.o>=y.c?'Бычьего нет: открытие не ниже закрытия':t.c>y.o?'Пока бычье поглощение':'Бычьего нет: нужно выше '+usd(y.o);
     if(green)verdict=t.o<=y.c?'Медвежьего нет: открытие не выше закрытия':t.c<y.o?'Пока медвежье поглощение':'Медвежьего нет: нужно ниже '+usd(y.o);
     const left=Math.max(0,86400000-(Date.now()-t.t)),change=(t.c/y.c-1)*100;
-    fill(coinPage,'Bitcoin: '+usd(t.c)+' '+(change<0?'▼':'▲')+Math.abs(change).toFixed(1)+'%',verdict+'\nОткр. '+usd(t.o)+' · вчера закр. '+usd(y.c)+'\nДо закрытия '+Math.floor(left/3600000)+' ч '+Math.floor(left/60000)%60+' мин · '+r.data.from+', '+clock(r.at));
+    fill(coinPage,'Bitcoin: '+usd(t.c)+' '+(change<0?'▼':'▲')+Math.abs(change).toFixed(1)+'%',verdict+'\nВчера закр. '+usd(y.c)+' · откр. '+usd(t.o)+'\nДо закрытия '+Math.floor(left/3600000)+' ч '+Math.floor(left/60000)%60+' мин · '+r.data.from+', '+clock(r.at));
   }
   // data.json каждый час обновляет GitHub (файл .github/workflows/data.yml)
   const owner=location.hostname.split('.')[0],repo=location.pathname.split('/')[1]||'';
@@ -1960,7 +1978,13 @@ document.addEventListener('DOMContentLoaded', () => {
   addEventListener('resize',fitScreen);addEventListener('load',fitScreen);document.fonts?.ready.then(fitScreen);
   setTimeout(fitScreen,900);
   load();wireCompareButtons();
-  applySkin(localStorage.getItem('swiss_skin')||'emerald');render();lucide.createIcons();
+  // «Авто» включается по умолчанию, в том числе один раз тем, у кого уже сохранена тема
+  if(!localStorage.getItem('swiss_auto1')){localStorage.setItem('swiss_skin','auto');localStorage.setItem('swiss_auto1','1');}
+  applySkin(localStorage.getItem('swiss_skin'));
+  const followClock=()=>{
+    if(localStorage.getItem('swiss_skin')==='auto'&&document.documentElement.dataset.skin!==byHour())applySkin('auto');
+  };
+  setInterval(followClock,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)followClock();});render();lucide.createIcons();
 });
 </script>
 </body>
