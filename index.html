@@ -501,6 +501,24 @@ body.stuck #topFade{opacity:1}
 <style>
 html::before,body::after{background:var(--bg)}
 </style>
+<style>
+/* верхний край всегда плавно перетекает в статус-бар того же цвета */
+#topFade{opacity:1;height:calc(52px + env(safe-area-inset-top,0px));background:linear-gradient(var(--bg) 0,var(--bg) env(safe-area-inset-top,0px),color-mix(in srgb,var(--bg) 82%,transparent) calc(env(safe-area-inset-top,0px) + 14px),color-mix(in srgb,var(--bg) 38%,transparent) calc(env(safe-area-inset-top,0px) + 30px),transparent);transition:height .25s}
+body.stuck #topFade{height:calc(88px + env(safe-area-inset-top,0px));background:linear-gradient(var(--bg) 45%,transparent)}
+body:not(.scrolled) .top{position:relative;z-index:7}
+</style>
+<style>
+/* нижний край: такой же переход, только ниже */
+html::after{content:"";position:fixed;left:0;right:0;bottom:0;z-index:6;pointer-events:none;height:calc(34px + env(safe-area-inset-bottom,0px));background:linear-gradient(to top,var(--bg) 0,var(--bg) env(safe-area-inset-bottom,0px),color-mix(in srgb,var(--bg) 80%,transparent) calc(env(safe-area-inset-bottom,0px) + 9px),color-mix(in srgb,var(--bg) 34%,transparent) calc(env(safe-area-inset-bottom,0px) + 21px),transparent)}
+#quote{position:relative;z-index:7}
+body.writing-full #quote{z-index:auto}
+</style>
+<style>
+/* у самых краёв лёгкое размытие, цвет чуть прозрачнее */
+#topFade,body.stuck #topFade,html::after{-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);-webkit-mask-image:linear-gradient(var(--to,to bottom),#000 35%,transparent);mask-image:linear-gradient(var(--to,to bottom),#000 35%,transparent)}
+#topFade{background:linear-gradient(var(--bg) 0,var(--bg) env(safe-area-inset-top,0px),color-mix(in srgb,var(--bg) 66%,transparent) calc(env(safe-area-inset-top,0px) + 12px),color-mix(in srgb,var(--bg) 24%,transparent) calc(env(safe-area-inset-top,0px) + 27px),transparent)}
+html::after{--to:to top;background:linear-gradient(to top,var(--bg) 0,var(--bg) env(safe-area-inset-bottom,0px),color-mix(in srgb,var(--bg) 66%,transparent) calc(env(safe-area-inset-bottom,0px) + 12px),color-mix(in srgb,var(--bg) 24%,transparent) calc(env(safe-area-inset-bottom,0px) + 27px),transparent)}
+</style>
 </head>
 <body data-theme="light">
 <div id="topFade"></div>
@@ -1918,6 +1936,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   })();
   addEventListener('scroll',()=>document.body.classList.toggle('stuck',$('listsPanel').getBoundingClientRect().top<=10&&scrollY>20),{passive:true});
+  addEventListener('scroll',()=>document.body.classList.toggle('scrolled',scrollY>6),{passive:true});
   load();wireCompareButtons();
   applySkin(localStorage.getItem('swiss_skin')||'emerald');render();lucide.createIcons();
 });
