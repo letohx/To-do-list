@@ -519,6 +519,17 @@ body.writing-full #quote{z-index:auto}
 #topFade{background:linear-gradient(var(--bg) 0,var(--bg) env(safe-area-inset-top,0px),color-mix(in srgb,var(--bg) 66%,transparent) calc(env(safe-area-inset-top,0px) + 12px),color-mix(in srgb,var(--bg) 24%,transparent) calc(env(safe-area-inset-top,0px) + 27px),transparent)}
 html::after{--to:to top;background:linear-gradient(to top,var(--bg) 0,var(--bg) env(safe-area-inset-bottom,0px),color-mix(in srgb,var(--bg) 66%,transparent) calc(env(safe-area-inset-bottom,0px) + 12px),color-mix(in srgb,var(--bg) 24%,transparent) calc(env(safe-area-inset-bottom,0px) + 27px),transparent)}
 </style>
+<style>
+/* верх — ровно в цвет фона под статус-баром */
+html::before{background:var(--top)}
+#topFade,body.stuck #topFade{background:linear-gradient(var(--top) 0,var(--top) env(safe-area-inset-top,0px),color-mix(in srgb,var(--top) 70%,transparent) calc(env(safe-area-inset-top,0px) + 14px),color-mix(in srgb,var(--top) 28%,transparent) calc(env(safe-area-inset-top,0px) + 32px),transparent)}
+/* низ — в чёрную системную полоску, невысокий */
+body::after{background:#000}
+html::after{height:calc(22px + env(safe-area-inset-bottom,0px));background:linear-gradient(to top,#000 0,#000 env(safe-area-inset-bottom,0px),rgba(0,0,0,.55) calc(env(safe-area-inset-bottom,0px) + 5px),rgba(0,0,0,.2) calc(env(safe-area-inset-bottom,0px) + 12px),transparent)}
+:root[data-theme="light"]::after{background:linear-gradient(to top,rgba(0,0,0,.3) 0,rgba(0,0,0,.3) env(safe-area-inset-bottom,0px),rgba(0,0,0,.14) calc(env(safe-area-inset-bottom,0px) + 5px),rgba(0,0,0,.05) calc(env(safe-area-inset-bottom,0px) + 12px),transparent)}
+body.tight1 .top{margin-bottom:10px}body.tight1 .empty{padding:8px 24px}body.tight1 .empty::before{display:none}body.tight1 #quote{padding-top:0}body.tight1 .input-group{margin-bottom:8px}body.tight1 .slot{margin-bottom:4px}
+body.tight2 .slot .hint{display:none}body.tight2 .empty{padding:2px 24px;font-size:12.5px}
+</style>
 </head>
 <body data-theme="light">
 <div id="topFade"></div>
@@ -1339,7 +1350,10 @@ document.addEventListener('DOMContentLoaded', () => {
   function applySkin(id){
     const skin=skins.find(x=>x[0]===id)||skins.find(x=>x[0]==='emerald'),root=document.documentElement;
     root.dataset.skin=skin[0];root.dataset.theme=skin[2];
-    document.querySelector('meta[name="theme-color"]').content=getComputedStyle(root).getPropertyValue('--bg').trim();
+    // точный цвет фона у верхнего края в каждой теме
+    const top={"mint":"#bce8e2","sky":"#cce8fc","rose":"#fbd6e0","lemon":"#f5efb2","sand":"#e8dcc9","lavender":"#d9d6fb","peach":"#fadeca","mist":"#bac9d7","emerald":"#0a3231","black":"#0b0c0f","ocean":"#082c4b","plum":"#2c1645","graphite":"#222730","cherry":"#440f18","forest":"#1c3212","indigo":"#161c54","sunset":"#52201f","aurora":"#07474b"}[skin[0]];
+    root.style.setProperty('--top',top);
+    document.querySelector('meta[name="theme-color"]').content=top;
     localStorage.setItem('swiss_skin',skin[0]);localStorage.setItem(STORAGE.theme,skin[2]);
     $('themeBtn').innerHTML='<i data-lucide="palette"></i>';lucide.createIcons();
   }
@@ -1937,6 +1951,14 @@ document.addEventListener('DOMContentLoaded', () => {
   })();
   addEventListener('scroll',()=>document.body.classList.toggle('stuck',$('listsPanel').getBoundingClientRect().top<=10&&scrollY>20),{passive:true});
   addEventListener('scroll',()=>document.body.classList.toggle('scrolled',scrollY>6),{passive:true});
+  function fitScreen(){
+    const body=document.body;body.classList.remove('tight1','tight2');
+    if(listEl.querySelector('.task-item,.trash-swipe-item')||body.classList.contains('typing'))return;
+    for(const step of ['tight1','tight2'])if(document.documentElement.scrollHeight>innerHeight+1)body.classList.add(step);
+  }
+  new MutationObserver(()=>requestAnimationFrame(fitScreen)).observe(listEl,{childList:true});
+  addEventListener('resize',fitScreen);addEventListener('load',fitScreen);document.fonts?.ready.then(fitScreen);
+  setTimeout(fitScreen,900);
   load();wireCompareButtons();
   applySkin(localStorage.getItem('swiss_skin')||'emerald');render();lucide.createIcons();
 });
