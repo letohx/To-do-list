@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Значок 28</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@800&display=swap" rel="stylesheet">
+<style>body{font-family:system-ui,sans-serif;text-align:center;padding:24px;background:#222;color:#fff}canvas{width:220px;height:220px;border-radius:44px}a{display:block;margin:14px auto;max-width:260px;padding:14px;border-radius:99px;background:#fff;color:#000;text-decoration:none;font-weight:700}</style></head>
+<body><canvas width="512" height="512"></canvas><p id="state">Загружаю шрифт…</p><div id="links"></div>
+<script>
+const canvas=document.querySelector('canvas');
+document.fonts.load('800 100px Unbounded','28').then(found=>{
+  if(!found.length)throw 0;
+  function draw(target,size){
+    const c=target.getContext('2d');c.fillStyle='#000';c.fillRect(0,0,size,size);
+    c.font='800 100px Unbounded';
+    const m=c.measureText('28'),wide=m.actualBoundingBoxLeft+m.actualBoundingBoxRight,k=size*.6/wide;
+    c.font='800 '+100*k+'px Unbounded';c.fillStyle='#fff';
+    const b=c.measureText('28');
+    c.fillText('28',(size-(b.actualBoundingBoxRight-b.actualBoundingBoxLeft))/2,(size+b.actualBoundingBoxAscent-b.actualBoundingBoxDescent)/2);
+  }
+  draw(canvas,512);
+  for(const size of [192,512]){
+    const one=document.createElement('canvas');one.width=one.height=size;draw(one,size);
+    const link=document.createElement('a');link.download='icon-'+size+'.png';link.href=one.toDataURL('image/png');link.textContent='Скачать icon-'+size+'.png';
+    document.getElementById('links').appendChild(link);
+  }
+  document.getElementById('state').textContent='Скачайте оба файла';
+}).catch(()=>{document.getElementById('state').textContent='Шрифт не загрузился: проверьте интернет и обновите страницу';});
+</script></body></html>
