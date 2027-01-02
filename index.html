@@ -494,9 +494,9 @@ body.stuck #topFade{opacity:1}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@800&display=swap" rel="stylesheet">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" href="icon-192.png?v=2">
-<link rel="apple-touch-icon" href="icon-192.png?v=2">
+<link rel="manifest" href="manifest.webmanifest?v=6">
+<link rel="icon" type="image/png" href="icon-192.png?v=6">
+<link rel="apple-touch-icon" href="icon-192.png?v=6">
 <meta name="theme-color" content="#07110f">
 <style>
 html::before,body::after{background:var(--bg)}
@@ -542,10 +542,17 @@ body.tight2 .slot .hint{display:none}body.tight2 .empty{padding:2px 24px;font-si
 html::after,:root[data-theme="light"]::after{height:calc(38px + env(safe-area-inset-bottom,0px));background:#000;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);-webkit-mask-image:linear-gradient(to top,#000 0,#000 env(safe-area-inset-bottom,0px),rgba(0,0,0,0.8) calc(env(safe-area-inset-bottom,0px) + 4px),rgba(0,0,0,0.58) calc(env(safe-area-inset-bottom,0px) + 8px),rgba(0,0,0,0.39) calc(env(safe-area-inset-bottom,0px) + 13px),rgba(0,0,0,0.24) calc(env(safe-area-inset-bottom,0px) + 18px),rgba(0,0,0,0.13) calc(env(safe-area-inset-bottom,0px) + 23px),rgba(0,0,0,0.055) calc(env(safe-area-inset-bottom,0px) + 28px),rgba(0,0,0,0.015) calc(env(safe-area-inset-bottom,0px) + 33px),transparent calc(env(safe-area-inset-bottom,0px) + 38px));mask-image:linear-gradient(to top,#000 0,#000 env(safe-area-inset-bottom,0px),rgba(0,0,0,0.8) calc(env(safe-area-inset-bottom,0px) + 4px),rgba(0,0,0,0.58) calc(env(safe-area-inset-bottom,0px) + 8px),rgba(0,0,0,0.39) calc(env(safe-area-inset-bottom,0px) + 13px),rgba(0,0,0,0.24) calc(env(safe-area-inset-bottom,0px) + 18px),rgba(0,0,0,0.13) calc(env(safe-area-inset-bottom,0px) + 23px),rgba(0,0,0,0.055) calc(env(safe-area-inset-bottom,0px) + 28px),rgba(0,0,0,0.015) calc(env(safe-area-inset-bottom,0px) + 33px),transparent calc(env(safe-area-inset-bottom,0px) + 38px))}
 :root[data-theme="light"]::after{background:color-mix(in srgb,var(--bg) 62%,transparent)}
 </style>
+<style>#splash{background:#000}#splash b{background:none;-webkit-text-fill-color:#fff;color:#fff}</style>
+<style>
+#splash b svg{display:block;width:118px;height:auto}
+#quote .page:nth-child(6){cursor:pointer}
+#quote .page:nth-child(6) p{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--text)}
+#quote .page:nth-child(2) small{font-size:10px}
+</style>
 </head>
 <body data-theme="light">
 <div id="topFade"></div>
-<div id="splash" aria-hidden="true" onanimationend="if(event.target===this)this.remove()"><b>28</b></div>
+<div id="splash" aria-hidden="true" onanimationend="if(event.target===this)this.remove()"><b><svg viewBox="0 -1516 2070 1576" aria-hidden="true"><path fill="#fff" d="M952.9806023744694 -232.98764126138065V0.0H95.318359375V-198.78255158222368L489.2615840452623 -700.4285130135028Q545.6275519224056 -778.1816026981577 578.0015201018277 -838.0627309542823Q610.37548828125 -897.9438592104069 624.0203857421875 -945.7081604003906Q637.665283203125 -993.4724615903743 637.665283203125 -1035.9449231807487Q637.665283203125 -1099.8939357169659 622.7568926948102 -1146.5766023854653Q607.8485021864952 -1193.2592690539645 578.2655654640761 -1218.4745895310575Q548.6826287416569 -1243.6899100081507 506.3316155580632 -1243.6899100081507Q453.86839664896803 -1243.6899100081507 420.13421053151524 -1211.7598010391353Q386.4000244140625 -1179.82969207012 369.5143127441406 -1124.45773064159Q352.62860107421875 -1069.0857692130596 352.62860107421875 -998.9449231807486H71.9632568359375Q71.9632568359375 -1129.3979871455924 125.25509643554688 -1238.4724615903742Q178.54693603515625 -1347.5469360351562 276.5117434904996 -1412.1122436523438Q374.47655094584303 -1476.6775512695312 510.7755126953125 -1476.6775512695312Q644.588552293942 -1476.6775512695312 735.3081310651639 -1426.672967855734Q826.0277098363857 -1376.6683844419367 872.6674251483963 -1284.425525555218Q919.3071404604069 -1192.1826666684992 919.3071404604069 -1063.3653333369987Q919.3071404604069 -991.2347181026236 900.12173686285 -922.6857373897329Q880.9363332652931 -854.1367566768423 845.8344806770378 -786.7653272334829Q810.7326280887827 -719.3938977901236 759.5161480366396 -649.3194233453416Q708.2996679844965 -579.2449489005597 645.2158112984371 -503.71741049093396L454.72557438334303 -232.98764126138065ZM1970.0316656919367 -399.7860414692657Q1970.0316656919367 -261.67755126953125 1916.52366785512 -168.16122436523438Q1863.0156700183034 -74.6448974609375 1768.5020042604383 -27.32244873046875Q1673.988338502573 20.0 1553.8375282998495 20.0Q1434.364269366657 20.0 1339.3282942895908 -27.32244873046875Q1244.2923192125247 -74.6448974609375 1189.1486983423251 -168.16122436523438Q1134.0050774721258 -261.67755126953125 1134.0050774721258 -399.9235519006014Q1134.0050774721258 -493.11629508097013 1164.9045773102816 -567.1606923800636Q1195.8040771484375 -641.2050896791569 1252.5523783365884 -695.015794919126Q1309.3006795247395 -748.8265001590952 1385.7102495725885 -777.3101732547983Q1462.1198196204373 -805.7938463505014 1551.8761841481942 -805.7938463505014Q1672.5813251278264 -805.7938463505014 1767.56821993696 -755.6489488895639Q1862.5551147460938 -705.5040514286264 1916.2933902190152 -614.8265001590952Q1970.0316656919367 -524.1489488895639 1970.0316656919367 -399.7860414692657ZM1689.3898084346547 -420.53547788064253Q1689.3898084346547 -485.670400092092 1672.7566398604497 -532.6790910797797Q1656.1234712862447 -579.6877820674673 1625.3786486714548 -604.9031025445604Q1594.633826056665 -630.1184230216535 1551.8709108332873 -630.1184230216535Q1509.5877685546875 -630.1184230216535 1479.147960772907 -604.9031025445604Q1448.7081529911263 -579.6877820674673 1431.6775438602672 -532.6790910797797Q1414.6469347294078 -485.670400092092 1414.6469347294078 -420.53547788064253Q1414.6469347294078 -355.8489231697528 1431.366838620298 -309.82032078978546Q1448.0867425111883 -263.79171840981815 1479.3255120424383 -238.3896798355994Q1510.5642815736883 -212.98764126138065 1554.3499871400945 -212.98764126138065Q1597.335882043319 -212.98764126138065 1627.6592682523935 -238.3896798355994Q1657.982654461468 -263.79171840981815 1673.6862314480613 -309.82032078978546Q1689.3898084346547 -355.8489231697528 1689.3898084346547 -420.53547788064253ZM1945.7418707700617 -1068.77516141274Q1945.7418707700617 -956.8510511104361 1895.6680558308556 -871.8219904257267Q1845.5942408916494 -786.7929297410172 1757.0262218481316 -738.9877982047583Q1668.4582028046138 -691.1826666684993 1553.653141761211 -691.1826666684993Q1438.3877563476562 -691.1826666684993 1349.098626809042 -738.9877982047583Q1259.8094972704278 -786.7929297410172 1209.241479592245 -871.8219904257267Q1158.6734619140625 -956.8510511104361 1158.6734619140625 -1068.77516141274Q1158.6734619140625 -1201.1215100970894 1209.23876953125 -1291.8995306833103Q1259.8040771484375 -1382.6775512695312 1348.8794940845935 -1429.6775512695312Q1437.9549110207495 -1476.6775512695312 1553.3832817680411 -1476.6775512695312Q1668.3826788755305 -1476.6775512695312 1757.4223600056123 -1429.6775512695312Q1846.462041135694 -1382.6775512695312 1896.101955952878 -1291.8995306833103Q1945.7418707700617 -1201.1215100970894 1945.7418707700617 -1068.77516141274ZM1665.7540778013117 -1055.1081922237174Q1665.7540778013117 -1112.168764754272 1653.5125415096547 -1154.3216327704067Q1641.2710052179978 -1196.4745007865417 1616.2011294478957 -1220.0822053973461Q1591.1312536777937 -1243.6899100081507 1553.1482253568197 -1243.6899100081507Q1516.5202995749082 -1243.6899100081507 1490.7662838206572 -1221.2807113572294Q1465.0122680664062 -1198.8715127063083 1452.3250179841098 -1156.5635599558964Q1439.6377679018133 -1114.2556072054847 1439.6377679018133 -1055.1081922237174Q1439.6377679018133 -997.6448974609375 1452.2193197709616 -954.4203892513375Q1464.8008716401102 -911.1958810417375 1490.750086147499 -886.9897482971514Q1516.6993006548876 -862.7836155525653 1553.9805411397297 -862.7836155525653Q1591.9393328941032 -862.7836155525653 1616.3604935159415 -887.1973976172837Q1640.7816541377797 -911.6111796820021 1653.2678659695457 -954.6306495688468Q1665.7540778013117 -997.6501194556915 1665.7540778013117 -1055.1081922237174Z"/></svg></b></div>
 <header class="top"><h1>28</h1><button id="themeBtn" class="icon-btn" title="Сменить тему" aria-label="Сменить тему"><i data-lucide="moon"></i></button></header>
 
 <div id="listsPanel">
@@ -1521,9 +1528,9 @@ document.addEventListener('DOMContentLoaded', () => {
     ["Заселить Марс не неизбежно, но вполне возможно.","Маск, предисловие к Mars Up Close, 2014"],
     ["Если график длинный, он неверный. Если плотный — верный.","Маск, о Starship, 2019"]];
   const panel=document.createElement('section');panel.id='quote';
-  panel.innerHTML='<div class="pages"><div class="page"><p></p><small></small></div><div class="page"><p>Браслав: загружаю погоду…</p><small></small></div><div class="page"><p>Bitcoin: загружаю цену…</p><small></small></div><div class="page"><p>Курсы: загружаю…</p><small></small></div><div class="page"><p>Новости: загружаю…</p><small></small></div></div><div class="dots"><i></i><i></i><i></i><i></i><i></i></div>';
+  panel.innerHTML='<div class="pages"><div class="page"><p></p><small></small></div><div class="page"><p>Браслав: загружаю погоду…</p><small></small></div><div class="page"><p>Bitcoin: загружаю цену…</p><small></small></div><div class="page"><p>Курсы: загружаю…</p><small></small></div><div class="page"><p>Новости: загружаю…</p><small></small></div><div class="page"><p></p><small></small></div></div><div class="dots"><i></i><i></i><i></i><i></i><i></i><i></i></div>';
   listEl.after(panel);
-  const pages=panel.querySelector('.pages'),[quotePage,weatherPage,coinPage,moneyPage,newsPage]=pages.children,dots=panel.querySelectorAll('.dots i');
+  const pages=panel.querySelector('.pages'),[quotePage,weatherPage,coinPage,moneyPage,newsPage,countPage]=pages.children,dots=panel.querySelectorAll('.dots i');
   const fill=(page,main,sub)=>{page.children[0].textContent=main;page.children[1].textContent=sub;};
   const markPage=()=>{const i=Math.round(pages.scrollLeft/(pages.clientWidth||1));dots.forEach((d,n)=>d.classList.toggle('on',n===i));return i;};
   pages.addEventListener('scroll',()=>localStorage.setItem('swiss_panel',markPage()),{passive:true});
@@ -1579,15 +1586,26 @@ document.addEventListener('DOMContentLoaded', () => {
     const best=why.findIndex((x,i)=>!x&&clean(i)>=2);
     if(!why[0]){
       const n=clean(0),cold=d.temperature_2m_max[0]<1?', нужна сушка':'';
-      return [n>=2?'Машину сегодня можно мыть: чистой будет ~'+n+' дн.'+cold:'Машину мыть можно, но ненадолго: завтра '+why[1],next];
+      return [n>=2?'Машину сегодня можно мыть: чистой будет ~'+n+' дн.'+cold:'Машину мыть можно, но ненадолго: завтра '+why[1]+(best>0?'. Надолго — '+day(best):''),next];
     }
-    return ['Машину сегодня мыть не стоит: '+why[0]+(best<0?'':'. Лучше помыть '+day(best)),next];
+    const dry=why.indexOf('');
+    const when=best>0?'. Лучше помыть '+day(best):dry>0?'. Ближайший сухой день: '+day(dry):'. Удачного дня в прогнозе пока нет';
+    return ['Машину сегодня мыть не стоит: '+why[0]+when,next];
+  }
+  function sunLine(){
+    const now=new Date(),rad=Math.PI/180,lat=55.64,lon=27.04;
+    const days=Math.floor(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/86400000)-10957;
+    const mean=days-lon/360,M=(357.5291+.98560028*mean)%360,L=(M+1.9148*Math.sin(M*rad)+.02*Math.sin(2*M*rad)+282.9372)%360;
+    const noon=2451545+mean+.0053*Math.sin(M*rad)-.0069*Math.sin(2*L*rad),decl=Math.asin(Math.sin(L*rad)*Math.sin(23.4397*rad));
+    const half=Math.acos((Math.sin(-.833*rad)-Math.sin(lat*rad)*Math.sin(decl))/(Math.cos(lat*rad)*Math.cos(decl)))/rad/360;
+    const at=j=>new Date((j-2440587.5)*86400000),rise=at(noon-half),set=at(noon+half),left=Math.floor((set-now)/60000);
+    return 'Восход '+clock(rise)+' · закат '+clock(set)+(now>rise&&left>0?' · светло ещё '+Math.floor(left/60)+' ч '+left%60+' мин':'');
   }
   async function loadWeather(){
     const r=await cached('swiss_weather',30,()=>request('https://api.open-meteo.com/v1/forecast?latitude=55.64&longitude=27.04&current=temperature_2m&daily=precipitation_sum,precipitation_probability_max,temperature_2m_max&forecast_days=10&timezone=auto'),metNo);
     if(!r){fill(weatherPage,'Браслав: погоду получить не удалось','Проверьте интернет');return;}
     const [advice,next]=washAdvice(r.data.daily);
-    fill(weatherPage,advice,'Браслав '+Math.round(r.data.current.temperature_2m)+'° · '+next+' · '+clock(r.at));
+    fill(weatherPage,advice,'Браслав '+Math.round(r.data.current.temperature_2m)+'° · '+next+'\n'+sunLine());
   }
   // две дневные свечи BTC/USD (сутки закрываются в 00:00 UTC, как в TradingView)
   const chart=document.createElement('a');
@@ -1709,6 +1727,26 @@ document.addEventListener('DOMContentLoaded', () => {
     const key=news.map(x=>x.link+(x.text||'').length).join();if(key===feedKey)return;
     feedKey=key;stories=news;current=0;feed.innerHTML='';showNews(0);
   }
+  const readCount=()=>{try{return JSON.parse(localStorage.getItem('swiss_countdown'));}catch(_){return null;}};
+  function showCount(){
+    const c=readCount();
+    if(!c){fill(countPage,'Обратный отсчёт','Нажмите, чтобы выбрать событие и дату');return;}
+    const left=new Date(c.date)-Date.now(),all=Math.max(0,Math.floor(left/1000)),two=n=>String(n).padStart(2,'0'),d=Math.floor(all/86400);
+    fill(countPage,left<=0?'Время пришло!':(d?d+' дн ':'')+two(Math.floor(all/3600)%24)+':'+two(Math.floor(all/60)%60)+':'+two(all%60),
+      c.name+' · '+new Date(c.date).toLocaleString('ru-RU',{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'}));
+  }
+  countPage.onclick=async()=>{
+    const old=readCount(),box=$('deadlineBox'),label=box.querySelector('label'),clear=$('deadlineClear'),was=[label.textContent,clear.textContent];
+    label.textContent='Когда (дата и время)';clear.textContent='Очистить дату';
+    $('deadlineInput').value=old?.date||'';box.hidden=false;
+    const name=await appDialog({title:'До какого события считать?',message:'',value:old?.name||'',input:true,ok:'Сохранить'});
+    const date=$('deadlineInput').value;box.hidden=true;[label.textContent,clear.textContent]=was;
+    if(name===null)return;
+    if(date)localStorage.setItem('swiss_countdown',JSON.stringify({name:name.trim()||'Событие',date}));
+    else localStorage.removeItem('swiss_countdown');
+    showCount();
+  };
+  showCount();setInterval(showCount,1000);
   function refresh(){hourQuote();loadWeather();loadCoin();loadMoney();loadNews();}
   addEventListener('online',refresh);
   refresh();setInterval(refresh,300000);
