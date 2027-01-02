@@ -1471,6 +1471,12 @@ document.addEventListener('DOMContentLoaded', () => {
   up.id='toTopBtn';up.type='button';up.setAttribute('aria-label','Наверх');
   up.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
   document.body.appendChild(up);
+  // центр стрелки всегда точно над центром плюса
+  const alignUp=()=>{
+    const plus=$('floatingBtn'),r=plus.getBoundingClientRect();
+    if(plus.parentElement===document.body&&r.width)up.style.right=(document.documentElement.clientWidth-(r.left+r.width/2)-up.offsetWidth/2)+'px';
+  };
+  addEventListener('scroll',alignUp,{passive:true});addEventListener('resize',alignUp);requestAnimationFrame(alignUp);
   up.onclick=()=>{
     const from=scrollY,start=performance.now(),duration=Math.min(620,360+from/12);
     (function step(now){
